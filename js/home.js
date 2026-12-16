@@ -56,18 +56,18 @@
     const show = (window.SHOWROOM = window.SHOWROOM || { p: 0, doors: 0 });
     gsap.timeline({
       defaults: { ease: "none" },
-      scrollTrigger: { trigger: ".hero", start: "top top", end: "+=420%", pin: true, scrub: 1.2 },
+      scrollTrigger: { trigger: ".hero", start: "top top", end: "+=1400%", pin: true, scrub: 1.2 },
     })
-      .to(show, { p: 1, duration: 4 }, 0)
-      .to(show, { doors: 1, duration: 0.9, ease: "power2.inOut" }, 1.25)
+      .to(show, { p: 1, duration: 10 }, 0)
+      .to(show, { doors: 1, duration: 1.1, ease: "power2.inOut" }, 1.7)
       .to(".hero__title", { yPercent: -60, opacity: 0, duration: 0.6 }, 0)
       .to(".hero__ui", { opacity: 0, y: 40, duration: 0.5 }, 0)
       .to(".hero__media", { opacity: 0, duration: 0.4 }, 0.2)
-      .fromTo(".hero__step--1", { autoAlpha: 0, y: 50 }, { autoAlpha: 1, y: 0, duration: 0.35 }, 1.85)
-      .to(".hero__step--1", { autoAlpha: 0, y: -50, duration: 0.3 }, 2.55)
-      .fromTo(".hero__step--2", { autoAlpha: 0, y: 60 }, { autoAlpha: 1, y: 0, duration: 0.4 }, 2.95)
-      .to(".hero__step--2", { autoAlpha: 0, y: -40, duration: 0.3 }, 3.7)
-      .to(".hero__fade", { opacity: 1, duration: 0.4, ease: "power2.in" }, 3.65);
+      .fromTo(".hero__step--1", { autoAlpha: 0, y: 50 }, { autoAlpha: 1, y: 0, duration: 0.5 }, 3)
+      .to(".hero__step--1", { autoAlpha: 0, y: -50, duration: 0.4 }, 4.3)
+      .fromTo(".hero__step--2", { autoAlpha: 0, y: 60 }, { autoAlpha: 1, y: 0, duration: 0.5 }, 6.6)
+      .to(".hero__step--2", { autoAlpha: 0, y: -40, duration: 0.4 }, 8.2)
+      .to(".hero__fade", { opacity: 1, duration: 0.5, ease: "power2.in" }, 9.5);
 
     /* Manifesto: words light up one by one */
     gsap.to(words, {

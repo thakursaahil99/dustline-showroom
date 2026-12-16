@@ -27,14 +27,9 @@
   };
   const KEYS = ["engine", "power", "torque", "weight", "top"];
 
-  /* ---------- Build the DOM ---------- */
-  const els = bikes.map((b) => {
-    const el = document.createElement("div");
-    el.className = "bk-bike";
-    el.innerHTML = `<img src="${b.cutout}" alt="${b.brand} ${b.name}" draggable="false" />`;
-    track.appendChild(el);
-    return el;
-  });
+  /* ---------- Build the DOM (the bikes themselves are 3D, see bikes3d.js) ---------- */
+  track.setAttribute("role", "img");
+  const label = () => track.setAttribute("aria-label", `${bikes[current].brand} ${bikes[current].name}, 3D model`);
   dotsEl.innerHTML = bikes.map((b, i) => `<button aria-label="Show ${b.name}"></button>`).join("");
   const dots = [...dotsEl.children];
   dots.forEach((d, i) => d.addEventListener("click", () => go(i)));
@@ -44,34 +39,10 @@
   document.querySelector(".bk-index small").textContent = " / " + String(bikes.length).padStart(2, "0");
 
   /* ---------- Layout for each bike relative to the current one ---------- */
-  function slot(offset) {
-    const n = bikes.length;
-    // wrap so the carousel is endless
-    if (offset > n / 2) offset -= n;
-    if (offset < -n / 2) offset += n;
-    const abs = Math.abs(offset);
-    const vw = window.innerWidth;
-    const spread = vw < 860 ? 0.78 : 0.5;
-    return {
-      x: offset * vw * spread,
-      yPercent: -50 + (abs ? 6 : 0),
-      xPercent: -50,
-      scale: abs === 0 ? 1 : 0.55,
-      opacity: abs > 1 ? 0 : 1,
-      filter: `blur(${abs === 0 ? 0 : 7}px)`,
-      zIndex: abs === 0 ? 3 : 1,
-    };
-  }
-
+  // Tell the 3D scene which bike to bring forward
   function layout(animate, dir) {
-    els.forEach((el, i) => {
-      const s = slot(i - current);
-      if (!animate) { gsap.set(el, s); return; }
-      const isIn = i === current;
-      gsap.to(el, { ...s, duration: 1.1, ease: "power3.inOut", overwrite: true });
-      // a little lean on the incoming bike, as if it rolled in
-      if (isIn) gsap.fromTo(el, { rotation: dir * -2.5 }, { rotation: 0, duration: 1.3, ease: "elastic.out(1, 0.6)", delay: 0.5 });
-    });
+    label();
+    if (animate) window.dispatchEvent(new CustomEvent("bk:change", { detail: { index: current, dir } }));
   }
 
   /* ---------- Spec values: numbers tick from old to new ---------- */
@@ -156,7 +127,6 @@
   setText(first, false);
   dots[0].classList.add("is-active");
   layout(false);
-  window.addEventListener("resize", () => layout(false));
 
   /* ---------- Line-up grid + comparison table ---------- */
   const list = document.querySelector(".bk-list");
@@ -164,7 +134,7 @@
     .map(
       (b, i) => `<article class="bk-card" style="--c1:${b.colors[0]};--c2:${b.colors[1]}" data-i="${i}" data-cursor="View">
         <small>${b.brand} · ${b.year}</small>
-        <img src="${b.cutout}" alt="${b.brand} ${b.name}" loading="lazy" />
+        <img src="${b.photo}" alt="${b.brand} ${b.name}" loading="lazy" />
         <h3>${b.name}</h3>
         <p class="muted" style="margin:6px 0 0;font-size:14px">${b.blurb}</p>
       </article>`
@@ -185,11 +155,11 @@
 
   /* ---------- Entrance + scroll reveals ---------- */
   gsap.set(chars, { yPercent: 110, opacity: 0 });
-  gsap.set(els[current], { y: 120, opacity: 0 });
+  gsap.set(track, { y: 120, opacity: 0 });
   window.DL.onReady(() => {
     gsap.timeline()
       .to(chars, { yPercent: 0, opacity: 1, duration: 1.1, stagger: 0.05, ease: "power4.out" })
-      .to(els[current], { y: 0, opacity: 1, duration: 1.2, ease: "power3.out" }, 0.3)
+      .to(track, { y: 0, opacity: 1, duration: 1.2, ease: "power3.out" }, 0.3)
       .from(".bk-specs", { y: 80, opacity: 0, duration: 0.9, ease: "power3.out" }, 0.6)
       .from([".bk-arrow", ".bk-dots"], { opacity: 0, duration: 0.6, stagger: 0.05 }, 0.9);
 

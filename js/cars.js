@@ -9,11 +9,13 @@
   const ctaFor = (c) => (c.build ? "Build it in 3D" : "Book a test drive");
 
   /* ---------- Line-up: cars drive in, click one to bring it forward ---------- */
+  // Five cars stand in the line-up (drawn in 3D by cars3d.js); the rest are further down
+  const luList = (window.LINEUP_CARS = cars.filter((c) => c.model3d).slice(0, 5));
   const lineup = document.querySelector(".lineup");
   const luCars = document.querySelector(".lineup__cars");
   const luPanel = document.querySelector(".lineup__panel");
   const luNav = document.querySelector(".lineup__nav");
-  luCars.innerHTML = cars
+  luCars.innerHTML = luList
     .map(
       (c) => `<button class="lu-car" data-cursor="View" aria-label="View ${c.brand} ${c.name}">
         <span class="lu-car__body">
@@ -59,7 +61,7 @@
     gsap.to(luNav, { autoAlpha: on ? 1 : 0, duration: 0.4, delay: on ? 0.5 : 0, overwrite: "auto" });
     gsap.killTweensOf([luPanel, ...luPanel.children]);
     if (!on) { gsap.to(luPanel, { autoAlpha: 0, duration: 0.3 }); return; }
-    const c = cars[i];
+    const c = luList[i];
     luPanel.innerHTML = `<p class="eyebrow">${c.brand} · ${c.categoryLabel}</p>
       <h2>${c.name}</h2>
       <p>${c.blurb}</p>
@@ -72,20 +74,20 @@
   luNav.addEventListener("click", (e) => {
     const what = e.target.closest("button")?.dataset.lu;
     if (what === "close") pick(-1);
-    if (what === "next") pick((picked + 1) % cars.length);
-    if (what === "prev") pick((picked - 1 + cars.length) % cars.length);
+    if (what === "next") pick((picked + 1) % luList.length);
+    if (what === "prev") pick((picked - 1 + luList.length) % luList.length);
   });
   window.addEventListener("keydown", (e) => {
     if (picked < 0) return;
     if (e.key === "Escape") pick(-1);
-    if (e.key === "ArrowRight") pick((picked + 1) % cars.length);
-    if (e.key === "ArrowLeft") pick((picked - 1 + cars.length) % cars.length);
+    if (e.key === "ArrowRight") pick((picked + 1) % luList.length);
+    if (e.key === "ArrowLeft") pick((picked - 1 + luList.length) % luList.length);
   });
   window.addEventListener("resize", () => { if (picked >= 0) gsap.set(luEls[picked].querySelector(".lu-car__body"), frontSpot(luEls[picked])); });
 
   // Parked off-screen until the intro is done; each car enters nose first
   const bodies = luEls.map((el) => el.querySelector(".lu-car__body"));
-  const offstage = (i) => (cars[i].faces === "right" ? -1 : 1) * window.innerWidth * 1.15;
+  const offstage = (i) => (luList[i].faces === "right" ? -1 : 1) * window.innerWidth * 1.15;
   bodies.forEach((b, i) => gsap.set(b, { x: offstage(i), transformOrigin: "50% 100%" }));
   gsap.set(".lu-car__name", { opacity: 0, y: 16 });
   gsap.set([luPanel, luNav], { autoAlpha: 0 });
@@ -96,7 +98,7 @@
       const at = 0.2 + i * 0.16;
       tl.to(b, { x: 0, duration: 1.7, ease: "power3.out" }, at);
       // nose dips as it brakes, then settles
-      tl.fromTo(b, { rotation: 0 }, { rotation: cars[i].faces === "right" ? 1.4 : -1.4, duration: 0.35, ease: "sine.inOut", yoyo: true, repeat: 1 }, at + 0.95);
+      tl.fromTo(b, { rotation: 0 }, { rotation: luList[i].faces === "right" ? 1.4 : -1.4, duration: 0.35, ease: "sine.inOut", yoyo: true, repeat: 1 }, at + 0.95);
     });
     tl.to(".lu-car__name", { opacity: 1, y: 0, duration: 0.6, stagger: 0.07, ease: "power3.out" }, 1.5);
   }

@@ -230,6 +230,7 @@
       const t = e.target.closest("a, button, [data-cursor], label, summary, select");
       ring.classList.toggle("is-hover", !!t);
       ring.textContent = (t && t.dataset.cursor) || "";
+      ring.classList.toggle("has-label", !!ring.textContent); // filled only when it carries a word
     });
   }
 

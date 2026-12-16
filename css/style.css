@@ -276,7 +276,10 @@ html.entering::after { background: var(--accent); }
   transition: width 0.35s var(--ease), height 0.35s var(--ease), margin 0.35s var(--ease), background 0.3s, border-color 0.3s;
   mix-blend-mode: normal;
 }
-.cursor.is-hover { width: 74px; height: 74px; margin: -37px 0 0 -37px; background: var(--accent); border-color: var(--accent); }
+/* Plain links: an outline ring, so the text under it stays readable */
+.cursor.is-hover { width: 54px; height: 54px; margin: -27px 0 0 -27px; background: rgba(255, 90, 31, 0.08); border-color: var(--accent); }
+/* Things with a label (View, Drag…): a filled disc with the word */
+.cursor.is-hover.has-label { width: 74px; height: 74px; margin: -37px 0 0 -37px; background: var(--accent); }
 .cursor-dot { width: 6px; height: 6px; margin: -3px 0 0 -3px; background: var(--accent); }
 @media (hover: none), (pointer: coarse) { .cursor, .cursor-dot { display: none; } }
 
@@ -815,3 +818,29 @@ html.entering::after { background: var(--accent); }
   .ride-odo { top: auto; bottom: 92px; font-size: 30px; color: var(--cream); } /* sits on the dark road */
   .ride-chapter { right: var(--pad); bottom: 200px; }
 }
+
+/* Home: walk-in showroom free look */
+.hero { touch-action: pan-y; }
+.hero.is-inside { cursor: grab; }
+.hero.is-dragging { cursor: grabbing; user-select: none; }
+.hero.is-inside .hero__step { pointer-events: none; }
+.hero__look {
+  position: absolute; z-index: 2; left: 50%; bottom: 26px; transform: translate(-50%, 20px);
+  display: flex; align-items: center; gap: 10px; padding: 10px 18px; border-radius: 999px;
+  background: rgba(12, 10, 8, 0.6); backdrop-filter: blur(8px); color: var(--cream);
+  font-size: 13px; letter-spacing: 0.04em; white-space: nowrap; pointer-events: none;
+  opacity: 0; transition: opacity 0.5s, transform 0.5s var(--ease);
+}
+.hero__look span { color: var(--accent); font-size: 18px; animation: look-nudge 1.6s ease-in-out infinite; }
+@keyframes look-nudge { 50% { transform: translateX(6px); } }
+.hero.is-inside .hero__look { opacity: 1; transform: translate(-50%, 0); }
+.hero.is-inside.has-looked .hero__look { opacity: 0.35; }
+
+/* Bikes: the 3D carousel canvas */
+.bk-canvas { position: absolute; inset: 0; width: 100% !important; height: 100% !important; display: block; }
+.bk-card img { object-fit: cover; border-radius: 12px; }
+
+/* Cars: the line-up is drawn in 3D over the (hidden) photos, which still set each car's size */
+.lu-canvas { position: absolute; inset: 0; z-index: 3; width: 100% !important; height: 100% !important; pointer-events: none; }
+.lineup.is-3d .lu-car__body img { visibility: hidden; }
+.lineup.is-3d .lu-car .lu-car__reflect { display: none; }

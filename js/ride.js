@@ -8,6 +8,7 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { loadVehicle } from "./vehicle3d.js";
 
 const mount = document.querySelector(".ride-canvas");
 const ui = document.querySelector(".ride-ui");
@@ -204,9 +205,9 @@ lineup.forEach(async (v, i) => {
   group.add(frame);
 
   const isBike = window.BIKES.includes(v);
-  const tex = await texLoader.loadAsync(isBike ? v.cutout : v.img);
+  const tex = await texLoader.loadAsync(isBike ? v.photo : v.img);
   tex.colorSpace = THREE.SRGBColorSpace;
-  if (isBike) {
+  if (false) { // (bikes used to be cut-outs; every board now shows a photo)
     const bg = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshBasicMaterial({ color: v.colors[0] }));
     bg.position.set(0, frame.position.y, 0.16);
     group.add(bg);
@@ -256,15 +257,10 @@ lineup.forEach(async (v, i) => {
   const spot = new THREE.Group();
   spot.position.copy(p).addScaledVector(side, ROAD_W / 2 + 4.6);
 
-  const tex = await texLoader.loadAsync(v.cutout);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  const w = window.BIKES.includes(v) ? 3.4 : 5.4;
-  const h = (w * tex.image.height) / tex.image.width;
-  const body = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex, transparent: true, alphaTest: 0.05 }));
-  body.position.y = h / 2;
-  const shade = new THREE.Mesh(new THREE.PlaneGeometry(w * 1.15, 2.4), new THREE.MeshBasicMaterial({ map: blobTex, transparent: true, depthWrite: false }));
-  shade.rotation.x = -Math.PI / 2;
-  shade.position.set(0, 0.05, 0.1);
+  if (!v.model3d) return;
+  const w = window.BIKES.includes(v) ? 2.2 : 4.6;
+  const body = await loadVehicle(v);           // real 3D model with its own contact shadow
+  const shade = new THREE.Group();
   const tag = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 3.6 * (180 / 1024)), new THREE.MeshBasicMaterial({ map: await labelTex(v.name, v.brand) }));
   tag.position.set(w * 0.22, 0.5, 0.5);
   tag.rotation.z = 0.03;
@@ -385,7 +381,7 @@ function frame() {
   }
 
   // Parked vehicles turn to face you as you pass
-  parked.forEach((s) => (s.rotation.y = Math.atan2(camera.position.x - s.position.x, camera.position.z - s.position.z)));
+  parked.forEach((s) => (s.children[1].rotation.y += dt * 0.5)); // each one turns slowly on its spot
 
   // HUD
   distance = progress * TOTAL_KM;

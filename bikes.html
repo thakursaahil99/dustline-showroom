@@ -9,6 +9,9 @@
   <script>(function(h,s){if(!s.getItem("dl-seen"))h.classList.add("first");else if(s.getItem("dl-nav"))h.classList.add("entering")})(document.documentElement,sessionStorage)</script>
   <link href="assets/vendor/fonts/fonts.css" rel="stylesheet" />
   <link rel="stylesheet" href="css/style.css" />
+  <script type="importmap">
+    { "imports": { "three": "./assets/vendor/three/three.module.min.js", "three/addons/": "./assets/vendor/three/addons/" } }
+  </script>
 </head>
 <body data-page="bikes">
   <main>
@@ -72,5 +75,6 @@
   <script src="js/data.js"></script>
   <script src="js/layout.js"></script>
   <script src="js/bikes.js"></script>
+  <script type="module" src="js/bikes3d.js"></script>
 </body>
 </html>

@@ -9,6 +9,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { Reflector } from "three/addons/objects/Reflector.js";
+import { loadVehicle } from "./vehicle3d.js";
 
 const state = (window.SHOWROOM = window.SHOWROOM || { p: 0, doors: 0 });
 const mount = document.querySelector(".hero__scene");
@@ -83,9 +84,9 @@ function start() {
   scene.add(sky);
 
   /* ---------- Floor: mirror + a dark coat with puddles on top ---------- */
-  const mirror = new Reflector(new THREE.PlaneGeometry(120, 90), { textureWidth: small ? 512 : 1024, textureHeight: small ? 512 : 1024, clipBias: 0.002, color: 0x9a9a9a });
+  const mirror = new Reflector(new THREE.PlaneGeometry(120, 150), { textureWidth: small ? 512 : 1024, textureHeight: small ? 512 : 1024, clipBias: 0.002, color: 0x9a9a9a });
   mirror.rotation.x = -Math.PI / 2;
-  mirror.position.set(0, 0, 10);
+  mirror.position.set(0, 0, -20);
   scene.add(mirror);
   const wet = canvasTex(1024, 1024, (g, w, h) => {
     g.fillStyle = "rgba(14,17,24,0.80)"; g.fillRect(0, 0, w, h);
@@ -106,9 +107,15 @@ function start() {
     g.fillStyle = "rgba(150,98,58,0.66)"; g.fillRect(0, 0, w, h);
     g.strokeStyle = "rgba(60,32,14,0.5)"; g.lineWidth = 3; g.strokeRect(0, 0, w, h);
   });
-  tiles.wrapS = tiles.wrapT = THREE.RepeatWrapping; tiles.repeat.set(8, 5);
-  const inFloor = plane(25.6, 15, new THREE.MeshBasicMaterial({ map: tiles, transparent: true, depthWrite: false }), 0, 0.01, -7.1);
-  inFloor.rotation.x = -Math.PI / 2;
+  tiles.wrapS = tiles.wrapT = THREE.RepeatWrapping; tiles.repeat.set(8, 4.4);
+  // A lobby behind the glass (z 0 → -14) opens into the main hall (z -14 → -74), wider and taller
+  const LOBBY = 14, HALL_W = 44, HALL_END = -74, HALL_H = 7.6;
+  const hallLen = -HALL_END - LOBBY, hallZ = (HALL_END - LOBBY) / 2;
+  const lobbyFloor = plane(25.6, LOBBY, new THREE.MeshBasicMaterial({ map: tiles, transparent: true, depthWrite: false }), 0, 0.01, -LOBBY / 2);
+  lobbyFloor.rotation.x = -Math.PI / 2;
+  const hallTiles = tiles.clone(); hallTiles.repeat.set(14, 19); hallTiles.needsUpdate = true;
+  const hallFloor = plane(HALL_W - 0.4, hallLen, new THREE.MeshBasicMaterial({ map: hallTiles, transparent: true, depthWrite: false }), 0, 0.012, hallZ);
+  hallFloor.rotation.x = -Math.PI / 2;
 
   /* ---------- Building shell ---------- */
   const rust = canvasTex(1024, 256, (g, w, h) => {
@@ -133,8 +140,15 @@ function start() {
   box(2.4, 6.6, 4, concMat, 14.8, 3.3, -1.4);
   box(1.5, 7.2, 1.5, rustMat, 17.6, 3.6, 3.6);          // totem
   [1.2, 2.4, 3.6, 4.8, 6].forEach((y, i) => box(1.1 - i * 0.12, 0.1, 0.04, led, 17.6, y, 4.37));
-  box(26.4, 0.4, 15, black, 0, 4.95, -7.2);             // ceiling slab
-  [-13, 13].forEach((x) => box(0.3, 4.8, 15, new THREE.MeshStandardMaterial({ color: "#8a5a36", roughness: 0.9 }), x, 2.4, -7.2));
+  box(26.4, 0.4, LOBBY + 0.4, black, 0, 4.95, -LOBBY / 2);   // lobby ceiling
+  const wallMat = new THREE.MeshStandardMaterial({ color: "#8a5a36", roughness: 0.9 });
+  [-13, 13].forEach((x) => box(0.3, 4.8, LOBBY + 0.4, wallMat, x, 2.4, -LOBBY / 2));
+  // Main hall: ceiling, side walls, back wall, and the wall it shares with the lobby
+  box(HALL_W + 0.6, 0.4, hallLen + 0.4, black, 0, HALL_H + 0.2, hallZ);
+  [-HALL_W / 2, HALL_W / 2].forEach((x) => box(0.3, HALL_H, hallLen, wallMat, x, HALL_H / 2, hallZ));
+  [-1, 1].forEach((k) => box(HALL_W / 2 - 13, HALL_H, 0.3, wallMat, k * (13 + (HALL_W / 2 - 13) / 2), HALL_H / 2, -LOBBY));
+  box(26.6, HALL_H - 4.75, 0.3, wallMat, 0, (HALL_H + 4.75) / 2, -LOBBY);
+  box(HALL_W, HALL_H, 0.3, wallMat, 0, HALL_H / 2, HALL_END - 0.15);
 
   // Wall washers on the concrete
   const warm = glow("rgba(255,170,90,0.85)");
@@ -200,10 +214,10 @@ function start() {
       g.lineTo(w, h); g.fillStyle = c; g.fill();
     });
   });
-  plane(26, 4.8, new THREE.MeshBasicMaterial({ map: mural, color: "#d8c4b4" }), 0, 2.4, -14.4);
+  plane(26, 4.8, new THREE.MeshBasicMaterial({ map: mural, color: "#d8c4b4" }), 0, 3.4, HALL_END + 0.05).scale.set((HALL_W - 0.6) / 26, 6.4 / 4.8, 1);
   const lamp = new THREE.MeshBasicMaterial({ color: "#ffe9c8", toneMapped: false });
   const spot = glow("rgba(255,214,150,0.5)");
-  for (let z = -2; z >= -13; z -= 2.75) {
+  for (let z = -2; z >= -LOBBY + 1; z -= 2.75) {
     box(25.4, 0.12, 0.14, black, 0, 4.62, z);
     for (let x = -10.5; x <= 10.5; x += 3) {
       const l = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.2, 12), lamp);
@@ -211,14 +225,28 @@ function start() {
       if ((x + z) % 2) plane(0.9, 0.9, add(spot, 0.8), x, 4.4, z + 0.02);
     }
   }
+  // Main hall lamps: instanced, since there are a few hundred
+  const lampXZ = [];
+  for (let z = -16.5; z > HALL_END + 1; z -= 3.5) {
+    box(HALL_W - 1, 0.12, 0.14, black, 0, HALL_H - 0.02, z);
+    for (let x = -19.5; x <= 19.5; x += 3) lampXZ.push([x, z]);
+  }
+  const lamps = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.13, 0.13, 0.22, 12), lamp, lampXZ.length);
+  const pools = new THREE.InstancedMesh(new THREE.PlaneGeometry(1.2, 1.2).rotateX(Math.PI / 2), add(spot, 0.75), lampXZ.length);
+  const mtx = new THREE.Matrix4();
+  lampXZ.forEach(([x, z], i) => {
+    lamps.setMatrixAt(i, mtx.makeTranslation(x, HALL_H - 0.14, z));
+    pools.setMatrixAt(i, mtx.makeTranslation(x, HALL_H - 0.26, z));
+  });
+  scene.add(lamps, pools);
   scene.add(new THREE.HemisphereLight("#6f8fc4", "#2a1a10", 0.5));
   const moon = new THREE.DirectionalLight("#7ea2e0", 0.7); moon.position.set(-12, 20, 24); scene.add(moon);
-  [[-7.6, -5, 60], [0, -4.5, 90], [7.6, -5, 60]].forEach(([x, z, i]) => { const l = new THREE.PointLight("#ffc890", i, 22, 1.8); l.position.set(x, 4.2, z); scene.add(l); });
+  [[-7.6, 4.2, -5, 60, 22], [0, 4.2, -4.5, 90, 22], [7.6, 4.2, -5, 60, 22], [-12, 7, -24, 150, 30], [12, 7, -24, 150, 30], [-12, 7, -44, 150, 30], [12, 7, -44, 150, 30], [0, 7, -62, 200, 30]].forEach(([x, y, z, i, d]) => { const l = new THREE.PointLight("#ffc890", i, d, 1.8); l.position.set(x, y, z); scene.add(l); });
   const front = new THREE.PointLight("#ff8a3c", 40, 16, 1.7); front.position.set(0, 4.2, 3.4); scene.add(front);
 
   // Turntables
   const discMat = new THREE.MeshStandardMaterial({ color: "#f2dfc4", roughness: 0.55 });
-  const spots = [[0, -7.4, 3], [-8, -7.2, 2.7], [8, -7.2, 2.7]].map(([x, z, r]) => {
+  const spots = [[0, -7.4, 3], [-8, -7.2, 2.7], [8, -7.2, 2.7], [0, -62, 3.6]].map(([x, z, r]) => {
     const g = new THREE.Group(); g.position.set(x, 0, z); scene.add(g);
     const d = new THREE.Mesh(new THREE.CylinderGeometry(r, r + 0.05, 0.34, 72), discMat); d.position.y = 0.17; g.add(d);
     const ring = new THREE.Mesh(new THREE.TorusGeometry(r + 0.03, 0.025, 8, 96), led); ring.rotation.x = Math.PI / 2; ring.position.y = 0.06; g.add(ring);
@@ -236,7 +264,7 @@ function start() {
     const ao = new THREE.TextureLoader().load(data.modelShadow);
     const metal = new THREE.MeshStandardMaterial({ color: "#d0d0d0", metalness: 1, roughness: 0.3 });
     const dark = new THREE.MeshPhysicalMaterial({ color: "#0d0f12", metalness: 0.4, roughness: 0.05 });
-    ["#ff5a1f", "#e9e4da", "#16181c"].forEach((paint, i) => {
+    ["#ff5a1f", "#e9e4da", "#16181c", "#1d3c8f"].forEach((paint, i) => {
       const car = base.clone(true);
       car.getObjectByName("body").material = new THREE.MeshPhysicalMaterial({ color: paint, metalness: 0.75, roughness: 0.38, clearcoat: 1, clearcoatRoughness: 0.04, envMapIntensity: 2.2 });
       ["rim_fl", "rim_fr", "rim_rr", "rim_rl", "trim"].forEach((n) => (car.getObjectByName(n).material = metal));
@@ -248,19 +276,53 @@ function start() {
     });
   });
 
-  // Bikes between the turntables and posters on the side walls
+  /* ---------- Filling the hall with 3D models ----------
+     Every bike and car stands on a slowly turning plinth with a soft
+     contact shadow under it. Models come in any size, so each one is
+     scaled to a real length and set down on the plinth. */
   const tl = new THREE.TextureLoader();
-  const pic = (src, w, x, y, z, ry, cut) => tl.load(src, (t) => {
-    t.colorSpace = THREE.SRGBColorSpace;
-    const h = cut ? (w * t.image.height) / t.image.width : w * 0.62;
-    const m = plane(w, h, new THREE.MeshBasicMaterial({ map: t, transparent: !!cut, alphaTest: cut ? 0.3 : 0, color: cut ? "#e6cdb2" : "#c9b29c" }), x, cut ? h / 2 + 0.02 : y, z);
-    m.rotation.y = ry;
+  const turning = [];
+  const plinth = (x, z, r) => {
+    const g = new THREE.Group(); g.position.set(x, 0, z); scene.add(g);
+    const d = new THREE.Mesh(new THREE.CylinderGeometry(r, r + 0.05, 0.24, 48), discMat); d.position.y = 0.12; g.add(d);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(r + 0.03, 0.022, 8, 72), led); ring.rotation.x = Math.PI / 2; ring.position.y = 0.05; g.add(ring);
+    const top = new THREE.Group(); top.position.y = 0.24; top.rotation.y = rand(0, Math.PI * 2); g.add(top);
+    turning.push(top);
+    return top;
+  };
+  const place = (v, x, z, r) => {
+    const top = plinth(x, z, r);
+    loadVehicle(v).then((m) => top.add(m)).catch((e) => console.warn("Model failed to load:", v.id, e));
+  };
+  // Every bike and car in data.js that has a 3D model (the Ferrari already has the turntables)
+  const bikes3d = window.BIKES.filter((v) => v.model3d);
+  const cars3d = window.CARS.filter((v) => v.model3d && !v.build);
+  // Bikes fill the left of the hall in a 3 × 4 grid, cars the right and the back
+  const bikeSpots = [];
+  for (let row = 0; row < 4; row++) for (const x of [-18.5, -13.5, -8.5]) bikeSpots.push([x, -19 - row * 7]);
+  bikeSpots.forEach(([x, z], i) => bikes3d.length && place(bikes3d[i % bikes3d.length], x, z, 1.45));
+  [[10.5, -20], [17.5, -20], [10.5, -30], [17.5, -30], [10.5, -40], [17.5, -40], [-15, -50], [15, -50], [-15, -60], [15, -60], [-9, -69], [9, -69]]
+    .forEach(([x, z], i) => cars3d.length && place(cars3d[i % cars3d.length], x, z, 2.75));
+
+  // Catalogue photos on the walls: cars on the left, bikes on the right
+  const plate = (text, sub) => canvasTex(512, 96, (g, w, h) => {
+    g.fillStyle = "#120e0b"; g.fillRect(0, 0, w, h);
+    g.fillStyle = "#ff5a1f"; g.fillRect(0, 0, 8, h);
+    g.fillStyle = "#f3ede4"; g.font = "italic 44px Anton, Impact, sans-serif"; g.textBaseline = "middle"; g.fillText(text.toUpperCase(), 26, 38);
+    g.fillStyle = "rgba(243,237,228,0.6)"; g.font = "600 18px Inter, sans-serif"; g.fillText(sub.toUpperCase(), 28, 76);
   });
-  pic(window.BIKES[0].cutout, 2.1, -4.3, 0, -4.4, 0.25, true);
-  pic(window.BIKES[1].cutout, 2.1, 4.3, 0, -4.4, -0.25, true);
-  [-3, -7, -11].forEach((z, i) => {
-    pic(window.CARS[i].img, 2.8, -12.8, 2.5, z, Math.PI / 2);
-    pic(window.BIKES[i].photo, 2.8, 12.8, 2.5, z, -Math.PI / 2);
+  const frameMat = new THREE.MeshStandardMaterial({ color: "#120e0b", roughness: 0.4, metalness: 0.3 });
+  const withPhoto = (kind) => (window.MODELS || []).filter((m) => m.kind === kind && m.photo);
+  const poster = (m, x, y, z, ry, scale) => {
+    const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = ry; g.scale.setScalar(scale); scene.add(g);
+    box(2.98, 1.92, 0.06, frameMat, 0, 0, -0.04, g);
+    tl.load(m.photo, (t) => { t.colorSpace = THREE.SRGBColorSpace; plane(2.8, 1.75, new THREE.MeshBasicMaterial({ map: t, color: "#d9c8b8" }), 0, 0, 0.001, g); });
+    document.fonts.load("italic 40px Anton").then(() => plane(1.9, 0.36, new THREE.MeshBasicMaterial({ map: plate(m.name, m.brand.name) }), -0.44, -1.25, 0.01, g));
+  };
+  [["car", -1], ["bike", 1]].forEach(([kind, side]) => {
+    const list = withPhoto(kind);
+    [-3, -7, -11].forEach((z, i) => list[i] && poster(list[i], side * 12.82, 2.55, z, -side * Math.PI / 2, 1));
+    for (let i = 0; i < 16; i++) { const m = list[3 + i]; if (m) poster(m, side * (HALL_W / 2 - 0.18), 3.4, -17.5 - i * 3.4, -side * Math.PI / 2, 1.25); }
   });
 
   /* ---------- Forecourt planting ---------- */
@@ -281,8 +343,35 @@ function start() {
 
   /* ---------- Camera walk ---------- */
   const V = (x, y, z) => new THREE.Vector3(x, y, z);
-  const path = new THREE.CatmullRomCurve3([V(0, 2.3, 25), V(0.3, 2.1, 16), V(0, 1.9, 8), V(0, 1.75, 2), V(1.1, 1.65, -1), V(3.1, 1.5, -2.9)], false, "catmullrom", 0.4);
-  const look = new THREE.CatmullRomCurve3([V(0, 4.1, 0), V(0, 3.4, 0), V(0, 2.1, -3), V(0, 1.4, -7), V(0, 1.1, -7.4), V(-0.5, 0.95, -7.4)], false, "catmullrom", 0.4);
+  // Outside → through the doors → past the turntables → bike bay → car zone
+  const path = new THREE.CatmullRomCurve3([V(0, 2.3, 25), V(0.3, 2.1, 16), V(0, 1.9, 8), V(0, 1.75, 2), V(0.6, 1.65, -1.8), V(4.2, 1.6, -4.2), V(4.6, 1.65, -11), V(0, 1.8, -18), V(-3, 1.85, -28), V(3, 1.85, -38), V(0, 1.95, -48), V(0, 2.05, -54)], false, "catmullrom", 0.4);
+  const look = new THREE.CatmullRomCurve3([V(0, 4.1, 0), V(0, 3.4, 0), V(0, 2.1, -3), V(0, 1.4, -7), V(0, 1.1, -7.4), V(-0.5, 0.95, -7.4), V(-3, 1.3, -18), V(-11, 1, -24), V(10, 1, -32), V(-6, 1, -44), V(0, 1.1, -62), V(0, 1.3, -66)], false, "catmullrom", 0.4);
+
+  // Free look: hold the mouse button (or a finger) and drag; arrow keys work too
+  const free = { yaw: 0, pitch: 0, ty: 0, tp: 0, drag: null, used: false };
+  const inside = () => state.p > 0.3;
+  hero.addEventListener("pointerdown", (e) => {
+    if (e.target.closest("a, button") || e.button > 0) return;
+    free.drag = { x: e.clientX, y: e.clientY, id: e.pointerId };
+    hero.setPointerCapture(e.pointerId);
+    hero.classList.add("is-dragging");
+  });
+  hero.addEventListener("pointermove", (e) => {
+    if (!free.drag || e.pointerId !== free.drag.id) return;
+    free.ty += (e.clientX - free.drag.x) * 0.0055;
+    free.tp = Math.max(-0.7, Math.min(0.55, free.tp + (e.clientY - free.drag.y) * 0.004));
+    free.drag.x = e.clientX; free.drag.y = e.clientY;
+    if (!free.used && inside()) { free.used = true; hero.classList.add("has-looked"); }
+  });
+  const endDrag = () => { free.drag = null; hero.classList.remove("is-dragging"); };
+  hero.addEventListener("pointerup", endDrag);
+  hero.addEventListener("pointercancel", endDrag);
+  window.addEventListener("keydown", (e) => {
+    if (!inside() || state.p >= 1) return;
+    if (e.key === "ArrowLeft") free.ty -= 0.35;
+    if (e.key === "ArrowRight") free.ty += 0.35;
+  });
+  const lookDir = new THREE.Vector3();
   const pointer = { x: 0, y: 0 };
   window.addEventListener("pointermove", (e) => { pointer.x = e.clientX / window.innerWidth - 0.5; pointer.y = e.clientY / window.innerHeight - 0.5; });
 
@@ -308,9 +397,21 @@ function start() {
     look.getPoint(p, at);
     // On tall screens stand further back so the whole front fits
     camera.position.z += (1 - p) ** 2 * Math.max(0, 1.5 - camera.aspect) * 12;
-    camera.position.x += px * (1.6 - p); camera.position.y -= py * 0.5;
-    camera.lookAt(at);
-    camera.fov = 40 + p * 8; camera.updateProjectionMatrix();
+    const sway = free.drag ? 0 : 1;
+    camera.position.x += px * (1.6 - p) * sway; camera.position.y -= py * 0.5 * sway;
+    // Outside, the view eases back to straight ahead
+    if (!inside()) { free.ty *= 0.92; free.tp *= 0.92; }
+    free.yaw += (free.ty - free.yaw) * 0.12;
+    free.pitch += (free.tp - free.pitch) * 0.12;
+    lookDir.subVectors(at, camera.position);
+    const yaw = Math.atan2(lookDir.x, lookDir.z) - free.yaw;
+    const pitch = Math.max(-1.2, Math.min(1.2, Math.atan2(lookDir.y, Math.hypot(lookDir.x, lookDir.z)) - free.pitch));
+    lookDir.set(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch));
+    camera.lookAt(at.copy(camera.position).add(lookDir));
+    turning.forEach((t) => (t.rotation.y += dt * 0.18));
+    hero.classList.toggle("is-inside", inside() && p < 0.995);
+    if (inside() && p < 0.995) hero.dataset.cursor = "Drag"; else delete hero.dataset.cursor;
+    camera.fov = 40 + Math.min(p * 3, 1) * 14; camera.updateProjectionMatrix();
     doorL.position.x = -1.3 - state.doors * 2.5;
     doorR.position.x = 1.3 + state.doors * 2.5;
     spots.forEach((s, i) => (s.rotation.y += dt * (i ? 0.12 : 0.22)));
