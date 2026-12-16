@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>The Drive | DUSTLINE</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ff5a1f'/%3E%3Cpath d='M10 7h6c6 0 9 4 9 9s-3 9-9 9h-6zm5 5v8c4 0 5-2 5-4s-1-4-5-4z' fill='%23120a05'/%3E%3C/svg%3E" />
+  <meta name="description" content="Scroll to drive through the DUSTLINE line-up on a winding 3D road." />
+  <script>(function(h,s){if(!s.getItem("dl-seen"))h.classList.add("first");else if(s.getItem("dl-nav"))h.classList.add("entering")})(document.documentElement,sessionStorage)</script>
+  <link href="assets/vendor/fonts/fonts.css" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./assets/vendor/three/three.module.min.js",
+        "three/addons/": "./assets/vendor/three/addons/"
+      }
+    }
+  </script>
+</head>
+<body data-page="ride">
+  <div class="ride-canvas" aria-hidden="true"></div>
+
+  <div class="ride-ui">
+    <div class="ride-title">
+      <p class="eyebrow">The Dustline drive</p>
+      <h1>Scroll is your<br />throttle</h1>
+      <p class="muted" style="color:inherit;opacity:.7;margin-top:14px">Go on, give it some ↓</p>
+    </div>
+
+    <div class="ride-odo">
+      <span data-odo>0.0</span><small>KM DRIVEN</small>
+      <div style="margin-top:14px"><span data-kmh>0</span><small>KM/H</small></div>
+    </div>
+
+    <div class="ride-chapter" data-from="0.1" data-to="0.27">
+      <p class="eyebrow">Chapter 01</p>
+      <h2>The launch</h2>
+      <p>First gear, wide open. Every machine on this road was picked by riders, for riders.</p>
+    </div>
+    <div class="ride-chapter" data-from="0.32" data-to="0.5">
+      <p class="eyebrow">Chapter 02</p>
+      <h2>The twisties</h2>
+      <p>Bends that reward balance more than horsepower. Try the tabs below to change the terrain.</p>
+    </div>
+    <div class="ride-chapter" data-from="0.55" data-to="0.72">
+      <p class="eyebrow">Chapter 03</p>
+      <h2>The long straight</h2>
+      <p>Superbikes and supercars side by side. Watch the billboards for the full line-up.</p>
+    </div>
+    <div class="ride-chapter" data-from="0.76" data-to="0.92">
+      <p class="eyebrow">Chapter 04</p>
+      <h2>Golden hour</h2>
+      <p>The best part of any ride is the one you take yourself.</p>
+    </div>
+
+    <div class="ride-progress"><i></i></div>
+
+    <div class="ride-tabs" role="group" aria-label="Terrain">
+      <button class="is-active" data-terrain="desert">Desert</button>
+      <button data-terrain="track">Track</button>
+      <button data-terrain="night">Night</button>
+      <button data-terrain="alpine">Alpine</button>
+    </div>
+  </div>
+
+  <div class="ride-end">
+    <div>
+      <p class="eyebrow" style="justify-content:center">End of the road</p>
+      <h2>Your turn<br />to ride</h2>
+      <div class="actions">
+        <a class="btn" href="contact.html">Book a test ride <span class="arrow">→</span></a>
+        <a class="btn btn--ghost" href="bikes.html">See the bikes <span class="arrow">→</span></a>
+      </div>
+    </div>
+  </div>
+
+  <div class="ride-scroll"></div>
+
+  <script src="assets/vendor/gsap.min.js"></script>
+  <script src="assets/vendor/ScrollTrigger.min.js"></script>
+  <script src="assets/vendor/lenis.min.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/layout.js"></script>
+  <script type="module" src="js/ride.js"></script>
+</body>
+</html>

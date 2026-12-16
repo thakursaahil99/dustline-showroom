@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Cars | DUSTLINE</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ff5a1f'/%3E%3Cpath d='M10 7h6c6 0 9 4 9 9s-3 9-9 9h-6zm5 5v8c4 0 5-2 5-4s-1-4-5-4z' fill='%23120a05'/%3E%3C/svg%3E" />
+  <meta name="description" content="Supercars, sports cars, muscle and 4x4s at DUSTLINE." />
+  <script>(function(h,s){if(!s.getItem("dl-seen"))h.classList.add("first");else if(s.getItem("dl-nav"))h.classList.add("entering")})(document.documentElement,sessionStorage)</script>
+  <link href="assets/vendor/fonts/fonts.css" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body data-page="cars">
+  <main>
+    <section class="lineup" aria-label="Choose your ride">
+      <div class="lineup__wall" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <div class="lineup__floor" aria-hidden="true"></div>
+      <div class="lineup__head">
+        <h1><span class="line-mask"><span>Choose your ride</span></span></h1>
+        <p>Click any car to bring it forward.</p>
+      </div>
+      <div class="lineup__cars"></div>
+      <div class="lineup__panel" aria-live="polite"></div>
+      <div class="lineup__nav">
+        <button data-lu="prev" aria-label="Previous car">←</button>
+        <button data-lu="close">Back to all cars</button>
+        <button data-lu="next" aria-label="Next car">→</button>
+      </div>
+    </section>
+
+    <section class="hscroll" aria-label="Featured cars">
+      <div class="hscroll__track"></div>
+      <div class="hscroll__progress"><i></i></div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="section-head">
+          <h2>All cars</h2>
+          <div class="filters" role="group" aria-label="Filter cars"></div>
+        </div>
+        <div class="car-grid"></div>
+        <p class="note" style="margin-top:30px">Figures are manufacturer claims for the versions pictured. Treat them as indicative.</p>
+        <div style="margin-top:50px;display:flex;gap:12px;flex-wrap:wrap">
+          <a class="btn" href="brands.html">All car makers and 2025–26 models <span class="arrow">→</span></a>
+          <a class="btn btn--ghost" href="compare.html">Compare and drag race <span class="arrow">→</span></a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer data-footer></footer>
+
+  <script src="assets/vendor/gsap.min.js"></script>
+  <script src="assets/vendor/ScrollTrigger.min.js"></script>
+  <script src="assets/vendor/Flip.min.js"></script>
+  <script src="assets/vendor/lenis.min.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/cars.js"></script>
+</body>
+</html>

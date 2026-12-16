@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>DUSTLINE | Car &amp; Bike Showroom</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ff5a1f'/%3E%3Cpath d='M10 7h6c6 0 9 4 9 9s-3 9-9 9h-6zm5 5v8c4 0 5-2 5-4s-1-4-5-4z' fill='%23120a05'/%3E%3C/svg%3E" />
+  <meta name="description" content="DUSTLINE: a car and bike showroom for riders and drivers. Superbikes, supercars, 4x4s, test rides and a 3D configurator." />
+  <script>(function(h,s){if(!s.getItem("dl-seen"))h.classList.add("first");else if(s.getItem("dl-nav"))h.classList.add("entering")})(document.documentElement,sessionStorage)</script>
+  <link href="assets/vendor/fonts/fonts.css" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./assets/vendor/three/three.module.min.js",
+        "three/addons/": "./assets/vendor/three/addons/"
+      }
+    }
+  </script>
+</head>
+<body data-page="home">
+  <main>
+    <section class="hero">
+      <div class="hero__media"><img alt="The DUSTLINE showroom at night" /></div>
+      <div class="hero__scene" aria-hidden="true"></div>
+      <div class="hero__step hero__step--1"><h2>Doors are<br />open</h2><p>Keep scrolling. The good stuff is inside.</p></div>
+      <div class="hero__step hero__step--2"><h2><span data-total></span> machines,<br />one roof</h2><p>From track weapons to mountain mules. Pick yours and make it your own.</p></div>
+      <div class="hero__fade" style="position:absolute;inset:0;background:var(--bg);opacity:0;pointer-events:none"></div>
+      <h1 class="hero__title">Chase the<br /> <span class="accent">horizon</span></h1>
+      <div class="hero__ui">
+      <div class="hero__bottom">
+        <div class="stats">
+          <div class="stat"><b data-count="0" data-stat="cars">0</b><span>Cars on the floor</span></div>
+          <div class="stat"><b data-count="0" data-stat="bikes">0</b><span>Bikes on the floor</span></div>
+          <div class="stat"><b data-count="4">0</b><span>Terrains to drive in 3D</span></div>
+        </div>
+        <div class="hero__tag">Two wheels or four<br />one obsession</div>
+      </div>
+      <div class="scroll-hint">Scroll to walk in <i></i></div>
+      </div>
+    </section>
+
+    <section class="manifesto">
+      <p>We don't sell vehicles. We hand over <em>keys</em> to the roads you haven't ridden yet. Superbikes, supercars and go-anywhere 4x4s, all under <em>one roof</em>.</p>
+    </section>
+
+    <section class="section" style="padding-top:0">
+      <div class="container">
+        <div class="section-head">
+          <h2>Pick your<br />machine</h2>
+          <p>Hover to open a side. Every model can be test-ridden or test-driven at the showroom.</p>
+        </div>
+        <div class="split-choice">
+          <a class="choice" href="cars.html" data-choice="cars" data-cursor="Cars">
+            <img alt="Cars in the showroom" />
+            <div class="choice__body"><h3>Cars</h3><span class="choice__count"></span></div>
+          </a>
+          <a class="choice" href="bikes.html" data-choice="bikes" data-cursor="Bikes">
+            <img alt="Bikes in the showroom" />
+            <div class="choice__body"><h3>Bikes</h3><span class="choice__count"></span></div>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <div class="marquee" aria-hidden="true"><div class="marquee__track"></div></div>
+
+    <section class="section">
+      <div class="container">
+        <div class="section-head">
+          <h2>On the floor<br />this month</h2>
+          <p>Hand-picked by the team. Each one is fuelled, polished and waiting for you.</p>
+        </div>
+        <div class="featured"></div>
+      </div>
+    </section>
+
+    <section class="section cta-band">
+      <div class="container">
+        <p class="eyebrow" style="justify-content:center">Your move</p>
+        <h2>Take it for <em>a spin</em></h2>
+        <div class="actions">
+          <a class="btn" href="build.html">Build your car in 3D <span class="arrow">→</span></a>
+          <a class="btn btn--ghost" href="ride.html">Take the virtual drive <span class="arrow">→</span></a>
+          <a class="btn btn--ghost" href="finder.html">Find your match <span class="arrow">→</span></a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer data-footer></footer>
+
+  <script src="assets/vendor/gsap.min.js"></script>
+  <script src="assets/vendor/ScrollTrigger.min.js"></script>
+  <script src="assets/vendor/lenis.min.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/catalog-photos.js"></script>
+  <script src="js/catalog.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/home.js"></script>
+  <script type="module" src="js/showroom.js"></script>
+</body>
+</html>

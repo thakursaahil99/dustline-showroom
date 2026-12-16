@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Book a Test Ride | DUSTLINE</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ff5a1f'/%3E%3Cpath d='M10 7h6c6 0 9 4 9 9s-3 9-9 9h-6zm5 5v8c4 0 5-2 5-4s-1-4-5-4z' fill='%23120a05'/%3E%3C/svg%3E" />
+  <meta name="description" content="Book a test ride or test drive at the DUSTLINE showroom." />
+  <script>(function(h,s){if(!s.getItem("dl-seen"))h.classList.add("first");else if(s.getItem("dl-nav"))h.classList.add("entering")})(document.documentElement,sessionStorage)</script>
+  <link href="assets/vendor/fonts/fonts.css" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body data-page="contact">
+  <main>
+    <section class="spot">
+      <div class="spot__base"><img alt="" /></div>
+      <div class="spot__reveal" aria-hidden="true"><img alt="" /></div>
+      <div class="spot__hint">Move your cursor</div>
+      <div class="spot__text">
+        <h1>Book a<br />test ride</h1>
+        <p>Pick a machine, pick a day. We'll have it fuelled and waiting at the door.</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container contact-grid">
+        <div>
+          <div class="info-card">
+            <p class="eyebrow">Visit</p>
+            <h3>The showroom</h3>
+            <p data-site="address"></p>
+          </div>
+          <div class="info-card">
+            <p class="eyebrow">Call or write</p>
+            <h3>Talk to a rider</h3>
+            <p><a data-site="phone"></a><br /><a data-site="email"></a></p>
+          </div>
+          <div class="info-card">
+            <p class="eyebrow">Hours</p>
+            <h3>When we're open</h3>
+            <p data-site="hours"></p>
+          </div>
+          <a class="btn btn--ghost" href="ride.html" data-magnetic>Take the virtual drive first <span class="arrow">→</span></a>
+        </div>
+
+        <form class="form" novalidate>
+          <div class="type-pick" role="radiogroup" aria-label="Vehicle type">
+            <label><input type="radio" name="type" value="car" /><span>Car</span></label>
+            <label><input type="radio" name="type" value="bike" /><span>Bike</span></label>
+          </div>
+          <div class="field">
+            <input id="name" name="name" type="text" placeholder=" " autocomplete="name" required />
+            <label for="name">Your name</label><span class="bar"></span>
+          </div>
+          <div class="field">
+            <input id="phone" name="phone" type="tel" placeholder=" " autocomplete="tel" pattern="[0-9+\s\-]{8,}" required />
+            <label for="phone">Phone</label><span class="bar"></span>
+          </div>
+          <div class="field">
+            <select id="vehicle" name="vehicle" required></select>
+            <label for="vehicle">Which machine?</label><span class="bar"></span>
+          </div>
+          <div class="field">
+            <input id="date" name="date" type="date" placeholder=" " required />
+            <label for="date" style="transform:translateY(-22px) scale(.75)">Preferred date</label><span class="bar"></span>
+          </div>
+          <div class="field field--full">
+            <textarea id="msg" name="msg" placeholder=" "></textarea>
+            <label for="msg">Anything we should know? (optional)</label><span class="bar"></span>
+          </div>
+          <button class="btn" type="submit" data-magnetic>Book my ride <span class="arrow">→</span></button>
+          <div class="success" role="status">
+            <svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="25" /><path d="M17 29l7 7 15-16" /></svg>
+            <div>
+              <h3 style="font-size:30px">You're booked in, <span data-who></span></h3>
+              <p class="muted" style="margin:4px 0 0">We'll call to confirm the slot.</p>
+            </div>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <section class="section" style="padding-top:0">
+      <div class="container">
+        <div class="section-head"><h2>Good to know</h2></div>
+        <div class="faq">
+          <details>
+            <summary>What do I need for a test ride? <i></i></summary>
+            <div class="answer"><p>A valid driving licence for the vehicle class (two-wheeler or four-wheeler) and a photo ID. We provide helmets, jackets and gloves for bike rides.</p></div>
+          </details>
+          <details>
+            <summary>How long is a test ride? <i></i></summary>
+            <div class="answer"><p>Around 30–45 minutes on a set route that mixes city traffic and open road, with a team member riding or driving along.</p></div>
+          </details>
+          <details>
+            <summary>Do you take trade-ins? <i></i></summary>
+            <div class="answer"><p>Yes. Bring your current car or bike and its papers, and we'll give you a valuation the same day.</p></div>
+          </details>
+          <details>
+            <summary>Can I get finance? <i></i></summary>
+            <div class="answer"><p>We work with several banks and NBFCs. Ask at the showroom and we'll walk you through the options available to you.</p></div>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer data-footer></footer>
+
+  <script src="assets/vendor/gsap.min.js"></script>
+  <script src="assets/vendor/ScrollTrigger.min.js"></script>
+  <script src="assets/vendor/lenis.min.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/layout.js"></script>
+  <script>
+    // Showroom details from data.js
+    document.querySelector('[data-site="address"]').textContent = SITE.address;
+    const ph = document.querySelector('[data-site="phone"]'); ph.textContent = SITE.phone; ph.href = "tel:" + SITE.phone.replace(/\s/g, "");
+    const em = document.querySelector('[data-site="email"]'); em.textContent = SITE.email; em.href = "mailto:" + SITE.email;
+    document.querySelector('[data-site="hours"]').innerHTML = SITE.hours.join("<br>");
+  </script>
+  <script src="js/contact.js"></script>
+</body>
+</html>

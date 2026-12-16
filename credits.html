@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Credits | DUSTLINE</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ff5a1f'/%3E%3Cpath d='M10 7h6c6 0 9 4 9 9s-3 9-9 9h-6zm5 5v8c4 0 5-2 5-4s-1-4-5-4z' fill='%23120a05'/%3E%3C/svg%3E" />
+  <meta name="description" content="Photo and 3D model credits." />
+  <script>(function(h,s){if(!s.getItem("dl-seen"))h.classList.add("first");else if(s.getItem("dl-nav"))h.classList.add("entering")})(document.documentElement,sessionStorage)</script>
+  <link href="assets/vendor/fonts/fonts.css" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body data-page="credits">
+  <main class="section" style="padding-top:150px">
+    <div class="container">
+      <div class="section-head">
+        <h2>Credits</h2>
+        <p>Photos are used under Creative Commons licences. Bike and car photos have also been used with their backgrounds removed. Brand names and logos belong to their owners.</p>
+      </div>
+      <div class="credits"></div>
+    </div>
+  </main>
+  <footer data-footer></footer>
+
+  <script src="assets/vendor/gsap.min.js"></script>
+  <script src="assets/vendor/ScrollTrigger.min.js"></script>
+  <script src="assets/vendor/lenis.min.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/catalog-photos.js"></script>
+  <script src="js/catalog.js"></script>
+  <script src="js/layout.js"></script>
+  <script>
+    const LICENSE_URL = {
+      by: (v) => `https://creativecommons.org/licenses/by/${v}/`,
+      "by-sa": (v) => `https://creativecommons.org/licenses/by-sa/${v}/`,
+      cc0: () => "https://creativecommons.org/publicdomain/zero/1.0/",
+      pdm: () => "https://creativecommons.org/publicdomain/mark/1.0/",
+    };
+    const items = [
+      ...Object.values(SITE.scenes).map((s) => ({ ...s.credit, thumb: s.img, what: s.label })),
+      ...CARS.map((c) => ({ ...c.credit, thumb: c.img, what: `${c.brand} ${c.name}` })),
+      ...BIKES.map((b) => ({ ...b.credit, thumb: b.photo, what: `${b.brand} ${b.name}` })),
+      ...SITE.extraCredits,
+      // Brand and model pages (js/catalog-photos.js)
+      ...MODELS.filter((m) => m.credit).map((m) => ({ ...m.credit, thumb: m.photo, what: `${m.full} (${m.year})` })),
+    ];
+    document.querySelector(".credits").innerHTML = items
+      .map((c) => {
+        const lic = c.licenseLabel || (c.license === "cc0" ? "CC0" : c.license === "pdm" ? "Public domain" : `CC ${c.license.toUpperCase()} ${c.lv}`);
+        const licUrl = c.licenseUrl || (LICENSE_URL[c.license] || (() => "#"))(c.lv);
+        return `<div class="credit">
+          ${c.thumb ? `<img src="${c.thumb}" alt="" loading="lazy">` : "<span></span>"}
+          <div><b>${c.what}</b><br><small>"${c.title}" by ${c.creator}</small></div>
+          <div><a href="${c.landing}" target="_blank" rel="noopener">Source</a> · <a href="${licUrl}" target="_blank" rel="noopener">${lic}</a></div>
+        </div>`;
+      })
+      .join("");
+    DL.onReady(() => {
+      gsap.set(".credit", { y: 30, opacity: 0 });
+      ScrollTrigger.batch(".credit", { start: "top 95%", once: true, onEnter: (b) => gsap.to(b, { y: 0, opacity: 1, stagger: 0.04, duration: 0.6 }) });
+    });
+  </script>
+</body>
+</html>
