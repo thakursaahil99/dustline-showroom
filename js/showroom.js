@@ -6,6 +6,10 @@
    ========================================================================== */
 import * as THREE from "three";
 import { Reflector } from "three/addons/objects/Reflector.js";
+import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
+import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
+import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
+import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { loadVehicle } from "./vehicle3d.js";
 import { Q, adapt } from "./quality.js";
 
@@ -22,7 +26,7 @@ try { start(); } catch (err) {
 function start() {
   const small = window.matchMedia("(max-width: 760px)").matches;
   const renderer = new THREE.WebGLRenderer({ antialias: Q.antialias, powerPreference: "high-performance" });
-  const keepSmooth = adapt(renderer);
+  const keepSmooth = adapt(renderer, { onChange: (dpr) => composer.setPixelRatio(dpr) });
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.1;
   mount.appendChild(renderer.domElement);
@@ -38,6 +42,13 @@ function start() {
     return t;
   };
   const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 220);
+
+  // The room is drawn into an image first, then toned like a photo. The floor's mirror image is made
+  // the same way, so both share their shaders. Strong devices also get a soft glow around the lights.
+  const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: Q.antialias ? 4 : 0 }));
+  composer.addPass(new RenderPass(scene, camera));
+  if (Q.tier === "high") composer.addPass(new UnrealBloomPass(new THREE.Vector2(256, 256), 0.16, 0.6, 1.1));
+  composer.addPass(new OutputPass());
 
   /* ---------- Small helpers ---------- */
   const canvasTex = (w, h, draw) => {
@@ -188,7 +199,7 @@ function start() {
   scene.add(strips);
   scene.add(new THREE.HemisphereLight("#dfe6f2", "#4a423a", 0.55));
   const moon = new THREE.DirectionalLight("#7ea2e0", 0.7); moon.position.set(-12, 20, 24); scene.add(moon);
-  [[-7.6, 4.2, -5, 60, 22], [0, 4.2, -4.5, 90, 22], [7.6, 4.2, -5, 60, 22], [-12, 7, -24, 150, 30], [12, 7, -24, 150, 30], [-12, 7, -44, 150, 30], [12, 7, -44, 150, 30], [0, 7, -62, 200, 30]].forEach(([x, y, z, i, d]) => { const l = new THREE.PointLight("#ffeedd", i * 0.75, d, 1.8); l.position.set(x, y, z); scene.add(l); });
+  [[0, 4.3, -6, 150, 30], [0, 7, -26, 420, 46], [0, 7, -54, 420, 46]].forEach(([x, y, z, i, d]) => { const l = new THREE.PointLight("#ffeedd", i * 0.75, d, 1.8); l.position.set(x, y, z); scene.add(l); });
   const front = new THREE.PointLight("#ff8a3c", 40, 16, 1.7); front.position.set(0, 4.2, 3.4); scene.add(front);
 
   // Turntables
@@ -250,7 +261,12 @@ function start() {
   [[8.6, -20], [15.6, -23], [8.6, -30], [15.6, -33], [9.6, -40], [16.6, -43], [-10, -50], [10, -51], [-13, -60], [13, -60], [-9, -69], [9, -69]]
     .forEach(([x, z], i) => put(cars3d[i] || ferrari, plinth(x, z, 2.75), paints[(i - cars3d.length) % 3]));
   // Prepare shaders in the background first, so the walk does not stutter when a vehicle appears
-  const ready = (m) => renderer.compileAsync(m, camera, scene).catch(() => {});
+  const ready = async (m) => {
+    renderer.setRenderTarget(composer.renderTarget1);
+    const done = renderer.compileAsync(m, camera, scene);
+    renderer.setRenderTarget(null);
+    await done.catch(() => {});
+  };
   let loadedCount = 0;
   async function fill() {
     for (let job; loadedCount < Q.vehicles && (job = queue.shift()); ) {
@@ -407,6 +423,7 @@ function start() {
   function resize() {
     const w = mount.clientWidth, h = mount.clientHeight;
     renderer.setSize(w, h);
+    composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(w, h);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
   }
@@ -450,7 +467,7 @@ function start() {
     doorL.position.x = -1.3 - state.doors * 2.5;
     doorR.position.x = 1.3 + state.doors * 2.5;
     spots.forEach((s, i) => (s.rotation.y += dt * (s === focus.top ? (focus.t > 0.999 ? 0.3 : 0) : i ? 0.12 : 0.22)));
-    renderer.render(scene, camera);
+    composer.render();
     keepSmooth();
   });
   mount.classList.add("is-ready");

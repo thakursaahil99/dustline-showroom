@@ -27,7 +27,7 @@ const cache = new Map();
 
 function loadFile(file, id, length) {
   if (!cache.has(file)) {
-    cache.set(file, loader.loadAsync(file).then((g) => { tidy(g.scene, id); return new THREE.Group().add(fit(g.scene, length)); }));   // measured once, then cloned
+    cache.set(file, loader.loadAsync(file).then((g) => { tidy(g.scene, id, file.includes("/lite/")); return new THREE.Group().add(fit(g.scene, length)); }));   // measured once, then cloned
   }
   return cache.get(file).then((s) => s.clone(true));
 }
@@ -99,11 +99,31 @@ function refine(src, rules) {
   }
   return bakedShade(m);
 }
-function tidy(scene, id) {
+// Every different mix of material features costs the graphics card a new shader, and building
+// those is what makes a page stutter. So bring all materials down to a handful of kinds.
+function simplify(m, light) {
+  if (m.isMeshPhysicalMaterial && m.clearcoat < 0.05) {
+    const s = new THREE.MeshStandardMaterial();
+    THREE.MeshStandardMaterial.prototype.copy.call(s, m);
+    s.defines = { STANDARD: "" };
+    m = bakedShade(s);
+  }
+  if (m.isMeshPhysicalMaterial) {
+    for (const k of ["sheen", "iridescence", "transmission", "anisotropy", "dispersion"]) m[k] = 0;
+    m.clearcoatMap = m.clearcoatRoughnessMap = m.clearcoatNormalMap = m.specularColorMap = m.specularIntensityMap = null;
+  }
+  m.aoMap = m.lightMap = null;
+  if (light) m.normalMap = null;
+  if (light && !m.map) m.roughnessMap = m.metalnessMap = null;
+  m.side = THREE.DoubleSide;
+  if (m.alphaTest > 0) { m.alphaTest = 0; m.transparent = true; }
+  return m;
+}
+function tidy(scene, id, light) {
   const done = new Map();
   scene.traverse((o) => {
     if (!o.isMesh) return;
-    if (!done.has(o.material)) done.set(o.material, refine(o.material, LOOKS[id]));
+    if (!done.has(o.material)) { const own = o.material; own.userData = {}; done.set(own, simplify(refine(own, LOOKS[id]), light)); }
     o.material = done.get(o.material);
     o.castShadow = !o.material.transparent;
     o.receiveShadow = true;

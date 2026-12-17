@@ -20,10 +20,10 @@ export const Q = {
 Q.dpr = Math.min(window.devicePixelRatio || 1, Q.dpr);
 
 /** Call the returned function once per drawn frame */
-export function adapt(renderer, { min = 0.6 } = {}) {
+export function adapt(renderer, { min = 0.6, onChange } = {}) {
   let dpr = Q.dpr, last = 0, sum = 0, n = 0, good = 0;
   renderer.setPixelRatio(dpr);
-  const set = (v) => { dpr = v; renderer.setPixelRatio(dpr); };
+  const set = (v) => { dpr = v; renderer.setPixelRatio(dpr); if (onChange) onChange(dpr); };
   return () => {
     const now = performance.now();
     const ms = now - last;

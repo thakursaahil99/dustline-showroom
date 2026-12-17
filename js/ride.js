@@ -18,7 +18,7 @@ const isMobile = window.matchMedia("(max-width: 760px)").matches;
 const PALETTES = {
   desert: { env: "desert", turn: 0.4, fog: "#a89a72", ground: "leafy_grass_d", gain: 0.8, tint: "#d8cf9a", arch: "#ff5a1f", curb: ["#c8441a", "#e9e6e0"], light: 0.75, hemi: 0.2, sun: 2.2, sunColor: "#ffd9a8", dark: true },
   track: { env: "track", turn: 2.4, fog: "#8f9690", ground: "leafy_grass_d", gain: 1.5, tint: "#a9b98a", arch: "#e3222b", curb: ["#b81d24", "#e9e6e0"], light: 0.9, hemi: 0.6, sun: 1.4, sunColor: "#ffffff", dark: false },
-  night: { env: "night", turn: 1.2, fog: "#1c1718", ground: "gravelly_sand_d", gain: 1.1, tint: "#7d7680", arch: "#ff5a1f", curb: ["#7a2c12", "#6c6a68"], light: 0.8, hemi: 0.15, sun: 0.25, sunColor: "#9db4e8", dark: true },
+  night: { env: "night", turn: 1.2, fog: "#1c1718", ground: "gravelly_sand_d", gain: 4, tint: "#7d7680", arch: "#ff5a1f", curb: ["#7a2c12", "#6c6a68"], light: 0.8, hemi: 0.15, sun: 0.25, sunColor: "#9db4e8", dark: true },
   alpine: { env: "alpine", turn: 0.2, fog: "#aab4c0", ground: "snow_02_d", gain: 1.5, tint: "#f2f6fc", arch: "#2b6cff", curb: ["#2450a8", "#eef1f5"], light: 0.8, hemi: 0.2, sun: 1.8, sunColor: "#fff4e6", dark: true },
 };
 let palette = PALETTES.desert;
@@ -378,7 +378,10 @@ function frame() {
   }
 
   // Parked vehicles turn to face you as you pass
-  parked.forEach((s) => (s.children[1].rotation.y += dt * 0.5)); // each one turns slowly on its spot
+  parked.forEach((s) => {   // each one turns slowly on its spot; far ones are not drawn
+    s.visible = s.position.distanceToSquared(camera.position) < 150 * 150;
+    s.children[1].rotation.y += dt * 0.5;
+  });
 
   // HUD
   distance = progress * TOTAL_KM;
