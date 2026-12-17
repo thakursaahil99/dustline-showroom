@@ -844,3 +844,30 @@ html.entering::after { background: var(--accent); }
 .lu-canvas { position: absolute; inset: 0; z-index: 3; width: 100% !important; height: 100% !important; pointer-events: none; }
 .lineup.is-3d .lu-car__body img { visibility: hidden; }
 .lineup.is-3d .lu-car .lu-car__reflect { display: none; }
+
+/* Home: tap a vehicle for a close-up card */
+.hero__focus {
+  position: absolute; z-index: 6; right: var(--pad); top: 50%; transform: translateY(-50%);
+  width: min(340px, calc(100% - 2 * var(--pad))); padding: 24px; border-radius: var(--radius);
+  background: rgba(14, 11, 9, 0.82); backdrop-filter: blur(12px); box-shadow: 0 30px 80px rgba(0,0,0,0.45);
+}
+.hero__focus[hidden] { display: none; }
+.hero__focus h3 { margin: 8px 0 14px; font-size: clamp(34px, 3.4vw, 52px); }
+.hero__focus dl { margin: 0 0 18px; border-top: 1px solid var(--line); }
+.hero__focus dl div { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+.hero__focus dt { color: var(--muted); }
+.hero__focus dd { margin: 0; font-weight: 600; }
+.hero__focus .btn { width: 100%; justify-content: space-between; }
+.hero__focus-more { display: block; margin-top: 12px; font-size: 13px; color: var(--muted); text-align: center; }
+.hero__focus-more:hover { color: var(--accent); }
+.hero__focus-x { position: absolute; top: 10px; right: 10px; width: 34px; height: 34px; border: 0; border-radius: 50%; background: rgba(255,255,255,0.08); color: var(--cream); font-size: 20px; line-height: 1; }
+.hero.is-focused .hero__look, .hero.is-focused .hero__step { opacity: 0 !important; }
+@media (max-width: 760px) {
+  .hero__focus { top: auto; bottom: 16px; transform: none; padding: 18px; }
+  .hero__focus h3 { margin: 4px 0 10px; }
+  .hero__focus dl { margin-bottom: 12px; }
+}
+@media (max-width: 480px) { .hero__look { font-size: 11px; padding: 9px 14px; gap: 8px; } }
+@media (max-aspect-ratio: 9/10) {
+  .hero__focus { top: auto; bottom: 24px; left: 0; right: 0; margin: 0 auto; transform: none; width: min(440px, calc(100% - 2 * var(--pad))); }
+}

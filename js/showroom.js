@@ -250,7 +250,7 @@ function start() {
     const g = new THREE.Group(); g.position.set(x, 0, z); scene.add(g);
     const d = new THREE.Mesh(new THREE.CylinderGeometry(r, r + 0.05, 0.34, 72), discMat); d.position.y = 0.17; g.add(d);
     const ring = new THREE.Mesh(new THREE.TorusGeometry(r + 0.03, 0.025, 8, 96), led); ring.rotation.x = Math.PI / 2; ring.position.y = 0.06; g.add(ring);
-    const top = new THREE.Group(); top.position.y = 0.34; g.add(top);
+    const top = new THREE.Group(); top.position.y = top.userData.baseY = 0.34; g.add(top);
     return top;
   });
   spots[0].rotation.y = 0.5; spots[1].rotation.y = -2.5; spots[2].rotation.y = 2.5;
@@ -272,6 +272,7 @@ function start() {
       const sh = new THREE.Mesh(new THREE.PlaneGeometry(0.655 * 4, 1.3 * 4), new THREE.MeshBasicMaterial({ map: ao, blending: THREE.MultiplyBlending, toneMapped: false, transparent: true, premultipliedAlpha: true }));
       sh.rotation.x = -Math.PI / 2; sh.position.y = 0.01; sh.renderOrder = 2;
       car.add(sh);
+      car.userData.vehicle = data;
       spots[i].add(car);
     });
   });
@@ -286,7 +287,7 @@ function start() {
     const g = new THREE.Group(); g.position.set(x, 0, z); scene.add(g);
     const d = new THREE.Mesh(new THREE.CylinderGeometry(r, r + 0.05, 0.24, 48), discMat); d.position.y = 0.12; g.add(d);
     const ring = new THREE.Mesh(new THREE.TorusGeometry(r + 0.03, 0.022, 8, 72), led); ring.rotation.x = Math.PI / 2; ring.position.y = 0.05; g.add(ring);
-    const top = new THREE.Group(); top.position.y = 0.24; top.rotation.y = rand(0, Math.PI * 2); g.add(top);
+    const top = new THREE.Group(); top.position.y = top.userData.baseY = 0.24; top.rotation.y = rand(0, Math.PI * 2); g.add(top);
     turning.push(top);
     return top;
   };
@@ -352,7 +353,7 @@ function start() {
   const inside = () => state.p > 0.3;
   hero.addEventListener("pointerdown", (e) => {
     if (e.target.closest("a, button") || e.button > 0) return;
-    free.drag = { x: e.clientX, y: e.clientY, id: e.pointerId };
+    free.drag = { x: e.clientX, y: e.clientY, id: e.pointerId, moved: 0 };
     hero.setPointerCapture(e.pointerId);
     hero.classList.add("is-dragging");
   });
@@ -360,18 +361,83 @@ function start() {
     if (!free.drag || e.pointerId !== free.drag.id) return;
     free.ty += (e.clientX - free.drag.x) * 0.0055;
     free.tp = Math.max(-0.7, Math.min(0.55, free.tp + (e.clientY - free.drag.y) * 0.004));
+    free.drag.moved += Math.abs(e.clientX - free.drag.x) + Math.abs(e.clientY - free.drag.y);
     free.drag.x = e.clientX; free.drag.y = e.clientY;
     if (!free.used && inside()) { free.used = true; hero.classList.add("has-looked"); }
   });
   const endDrag = () => { free.drag = null; hero.classList.remove("is-dragging"); };
-  hero.addEventListener("pointerup", endDrag);
+  hero.addEventListener("pointerup", (e) => {
+    const tap = free.drag && free.drag.moved < 6;
+    endDrag();
+    if (tap && inside() && !e.target.closest("a, button, .hero__focus")) onTap(e);
+  });
   hero.addEventListener("pointercancel", endDrag);
   window.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && focus.on) return unfocus();
     if (!inside() || state.p >= 1) return;
     if (e.key === "ArrowLeft") free.ty -= 0.35;
     if (e.key === "ArrowRight") free.ty += 0.35;
   });
   const lookDir = new THREE.Vector3();
+
+  /* ---------- Tap a vehicle: it lifts off its plinth and the camera moves in ---------- */
+  const card = document.querySelector(".hero__focus");
+  const ray = new THREE.Raycaster();
+  const ndc = new THREE.Vector2();
+  const focus = { on: false, t: 0, pos: new THREE.Vector3(), look: new THREE.Vector3(), top: null, p: 0 };
+  function findVehicle(o) {
+    while (o) { if (o.userData && o.userData.vehicle) return o; o = o.parent; }
+    return null;
+  }
+  function onTap(e) {
+    const r = renderer.domElement.getBoundingClientRect();
+    ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+    ray.setFromCamera(ndc, camera);
+    const hit = ray.intersectObjects(scene.children, true).find((h) => h.distance < 40 && findVehicle(h.object));
+    if (!hit) { if (focus.on) unfocus(); return; }
+    const model = findVehicle(hit.object);
+    focusOn(model.parent, model.userData.vehicle);
+  }
+  function focusOn(top, v) {
+    if (focus.top && focus.top !== top) release(focus.top);
+    const isBike = window.BIKES.includes(v);
+    const centre = top.getWorldPosition(new THREE.Vector3());
+    // stand in front of it, on the side you are looking from
+    const away = camera.position.clone().sub(centre).setY(0).normalize();
+    // on tall screens stand further back and aim lower, so the vehicle sits above the card
+    const tall = camera.aspect < 0.9;
+    focus.pos.copy(centre).addScaledVector(away, (isBike ? 4.2 : 7) * (tall ? 1.6 : 1)).setY((isBike ? 1.5 : 2) + (tall ? 0.4 : 0));
+    focus.look.copy(centre).setY((isBike ? 0.9 : 0.8) - (tall ? (isBike ? 1.1 : 2) : 0));
+    focus.on = true; focus.top = top; focus.p = state.p;
+    gsap.to(focus, { t: 1, duration: 1.2, ease: "power3.inOut", overwrite: true });
+    gsap.to(top.position, { y: top.userData.baseY + 0.12, duration: 1, ease: "power3.out", overwrite: true });
+    gsap.to(top.scale, { x: 1.15, y: 1.15, z: 1.15, duration: 1, ease: "power3.out", overwrite: true });
+    // the card
+    const page = v.build ? "build.html" : isBike ? "bikes.html" : "cars.html";
+    card.innerHTML = `<button class="hero__focus-x" aria-label="Close">×</button>
+      <p class="eyebrow">${v.brand}${v.type ? " · " + v.type : v.categoryLabel ? " · " + v.categoryLabel : ""}</p>
+      <h3>${v.name}</h3>
+      <dl>${["power", "torque", "top"].map((k) => v.specs[k] ? `<div><dt>${window.SPEC_LABELS[k]}</dt><dd>${v.specs[k]}</dd></div>` : "").join("")}</dl>
+      <a class="btn" href="${v.build ? "build.html" : "contact.html?vehicle=" + v.id}">${v.build ? "Build it in 3D" : "Book a test ride"} <span class="arrow">→</span></a>
+      <a class="hero__focus-more" href="${page}">See all ${isBike ? "bikes" : "cars"}</a>`;
+    card.querySelector(".hero__focus-x").addEventListener("click", unfocus);
+    card.hidden = false;
+    hero.classList.add("is-focused");
+    gsap.fromTo(card, { autoAlpha: 0, x: 40 }, { autoAlpha: 1, x: 0, duration: 0.6, delay: 0.4, ease: "power3.out", overwrite: true });
+  }
+  function release(top) {
+    gsap.to(top.position, { y: top.userData.baseY, duration: 0.8, ease: "power3.inOut", overwrite: true });
+    gsap.to(top.scale, { x: 1, y: 1, z: 1, duration: 0.8, ease: "power3.inOut", overwrite: true });
+  }
+  function unfocus() {
+    if (!focus.on) return;
+    focus.on = false;
+    if (focus.top) release(focus.top);
+    focus.top = null;
+    gsap.to(focus, { t: 0, duration: 1, ease: "power3.inOut", overwrite: true });
+    gsap.to(card, { autoAlpha: 0, x: 40, duration: 0.3, onComplete: () => (card.hidden = true), overwrite: true });
+    hero.classList.remove("is-focused");
+  }
   const pointer = { x: 0, y: 0 };
   window.addEventListener("pointermove", (e) => { pointer.x = e.clientX / window.innerWidth - 0.5; pointer.y = e.clientY / window.innerHeight - 0.5; });
 
@@ -408,13 +474,20 @@ function start() {
     const pitch = Math.max(-1.2, Math.min(1.2, Math.atan2(lookDir.y, Math.hypot(lookDir.x, lookDir.z)) - free.pitch));
     lookDir.set(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch));
     camera.lookAt(at.copy(camera.position).add(lookDir));
-    turning.forEach((t) => (t.rotation.y += dt * 0.18));
+    // Scrolling away ends the close-up
+    if (focus.on && Math.abs(state.p - focus.p) > 0.006) unfocus();
+    if (focus.t > 0.001) {
+      camera.position.lerp(focus.pos, focus.t);
+      at.lerp(focus.look, focus.t);
+      camera.lookAt(at);
+    }
+    turning.forEach((t) => (t.rotation.y += dt * (t === focus.top ? 0.6 : 0.18)));
     hero.classList.toggle("is-inside", inside() && p < 0.995);
     if (inside() && p < 0.995) hero.dataset.cursor = "Drag"; else delete hero.dataset.cursor;
     camera.fov = 40 + Math.min(p * 3, 1) * 14; camera.updateProjectionMatrix();
     doorL.position.x = -1.3 - state.doors * 2.5;
     doorR.position.x = 1.3 + state.doors * 2.5;
-    spots.forEach((s, i) => (s.rotation.y += dt * (i ? 0.12 : 0.22)));
+    spots.forEach((s, i) => (s.rotation.y += dt * (s === focus.top ? 0.6 : i ? 0.12 : 0.22)));
     renderer.render(scene, camera);
   });
   mount.classList.add("is-ready");

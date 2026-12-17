@@ -207,11 +207,13 @@ window.BIKES = [
    The low-poly models are generic shapes standing in for each vehicle (only the Ferrari is
    the real thing), so the paint is what ties each one to its photo. Model credits below. */
 (function () {
-  const models = {"ferrari-458":["assets/models/ferrari.glb","#c40d0d"],"lamborghini-huracan":["assets/models/vehicles/supercar.glb","#ff6a00"],"porsche-911":["assets/models/vehicles/nissan-gtr.glb","#c3c7cc"],"mustang-gt":["assets/models/vehicles/muscle-coupe.glb","#1f4fd8"],"defender-110":["assets/models/vehicles/range-rover.glb","#55595e"],"bmw-s1000rr":["assets/models/vehicles/sportbike.glb","#f2c200"],"kawasaki-zx10r":["assets/models/vehicles/sportbike.glb","#2fbf2f"],"ktm-1290-super-duke-r":["assets/models/vehicles/suzuki-sv650.glb","#ff6a00"],"yamaha-r1":["assets/models/vehicles/sportbike.glb","#d42a2a"],"re-himalayan":["assets/models/vehicles/adventure-bike.glb","#b8b29a"]};
+  const models = {"ferrari-458":["assets/models/ferrari.glb","#c40d0d"],"lamborghini-huracan":["assets/models/vehicles/supercar.glb","#ff6a00"],"porsche-911":["assets/models/vehicles/nissan-gtr.glb","#c3c7cc"],"mustang-gt":["assets/models/vehicles/muscle-coupe.glb","#1f4fd8"],"defender-110":["assets/models/vehicles/range-rover.glb","#55595e"],"bmw-s1000rr":["assets/models/vehicles/sportbike.glb","#f2c200"],"kawasaki-zx10r":["assets/models/vehicles/sportbike.glb","#2fbf2f"],"yamaha-r1":["assets/models/vehicles/sportbike.glb","#d42a2a"]};
   [...window.CARS, ...window.BIKES].forEach((v) => {
     const m = models[v.id];
     if (m) v.model3d = { file: m[0], paint: m[1] };
   });
+  // These two have no 3D model that looks right, so they are not shown
+  window.BIKES = window.BIKES.filter((b) => models[b.id] || !b.cutout);
   window.BIKES.forEach((b) => (b.photo = b.photo || b.cutout));
   window.BIKES.push(...[
  {
@@ -339,37 +341,6 @@ window.BIKES = [
   }
  },
  {
-  "id": "bmw-r1300gs",
-  "brand": "BMW Motorrad",
-  "name": "R 1300 GS",
-  "year": "2025",
-  "type": "Adventure",
-  "photo": "assets/img/models/bmw-r1300gs.webp",
-  "colors": [
-   "#686764",
-   "#f9f9f7"
-  ],
-  "blurb": "The round-the-world bike, lighter than the one before it.",
-  "specs": {
-   "engine": "1,300 cc boxer twin",
-   "power": "145 PS",
-   "torque": "149 Nm",
-   "weight": "237 kg",
-   "top": "225 km/h"
-  },
-  "credit": {
-   "title": "2024 BMW R1300GS Option 719 Tramuntana mod",
-   "creator": "Franken-Guzzista",
-   "license": "by-sa",
-   "lv": "4.0",
-   "landing": "https://commons.wikimedia.org/wiki/File:2024_BMW_R1300GS_Option_719_Tramuntana_mod.jpg"
-  },
-  "model3d": {
-   "file": "assets/models/vehicles/adventure-bike.glb",
-   "paint": "#e8e6df"
-  }
- },
- {
   "id": "harley-fat-boy",
   "brand": "Harley-Davidson",
   "name": "Fat Boy",
@@ -429,37 +400,6 @@ window.BIKES = [
   "model3d": {
    "file": "assets/models/vehicles/cafe-racer.glb",
    "paint": "#6b1f1f"
-  }
- },
- {
-  "id": "ducati-desertx",
-  "brand": "Ducati",
-  "name": "DesertX",
-  "year": "2025",
-  "type": "Adventure",
-  "photo": "assets/img/models/ducati-desertx.webp",
-  "colors": [
-   "#676767",
-   "#f8f8f8"
-  ],
-  "blurb": "Dakar looks with the suspension travel to back them up.",
-  "specs": {
-   "engine": "937 cc V-twin",
-   "power": "110 PS",
-   "torque": "92 Nm",
-   "weight": "210 kg",
-   "top": "Not stated"
-  },
-  "credit": {
-   "title": "Ducati DesertX Rally 2027",
-   "creator": "802xr",
-   "license": "by",
-   "lv": "4.0",
-   "landing": "https://commons.wikimedia.org/wiki/File:Ducati_DesertX_Rally_2027.jpg"
-  },
-  "model3d": {
-   "file": "assets/models/vehicles/dirt-bike.glb",
-   "paint": "#e4e4e4"
   }
  }
 ]);
@@ -728,24 +668,6 @@ window.BIKES = [
   "thumb": ""
  },
  {
-  "what": "3D model: Motorcycle, Suzuki SV650",
-  "title": "Motorcycle, Suzuki SV650",
-  "creator": "Paul Spooner",
-  "license": "by",
-  "lv": "3.0",
-  "landing": "https://poly.pizza/m/1yfyze7uGxS",
-  "thumb": ""
- },
- {
-  "what": "3D model: Motorcycle",
-  "title": "Motorcycle",
-  "creator": "jeremy",
-  "license": "by",
-  "lv": "3.0",
-  "landing": "https://poly.pizza/m/0lBe-ApqJs4",
-  "thumb": ""
- },
- {
   "what": "3D model: Motorcycle",
   "title": "Motorcycle",
   "creator": "Poly by Google",
@@ -761,15 +683,6 @@ window.BIKES = [
   "license": "by",
   "lv": "3.0",
   "landing": "https://poly.pizza/m/cFvmALDjMKw",
-  "thumb": ""
- },
- {
-  "what": "3D model: Motorcycle",
-  "title": "Motorcycle",
-  "creator": "Corentin Fatus",
-  "license": "by",
-  "lv": "3.0",
-  "landing": "https://poly.pizza/m/bBbozwADWnS",
   "thumb": ""
  },
  {
