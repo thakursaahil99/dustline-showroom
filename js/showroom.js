@@ -5,9 +5,9 @@
    the car on the turntable. home.js drives window.SHOWROOM from the scroll.
    ========================================================================== */
 import * as THREE from "three";
-import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { Reflector } from "three/addons/objects/Reflector.js";
-import { loadVehicle, reflect } from "./vehicle3d.js";
+import { loadVehicle } from "./vehicle3d.js";
+import { Q, adapt } from "./quality.js";
 
 const state = (window.SHOWROOM = window.SHOWROOM || { p: 0, doors: 0 });
 const mount = document.querySelector(".hero__scene");
@@ -21,16 +21,22 @@ try { start(); } catch (err) {
 
 function start() {
   const small = window.matchMedia("(max-width: 760px)").matches;
-  const renderer = new THREE.WebGLRenderer({ antialias: !small, powerPreference: "high-performance" });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, small ? 1.25 : 1.5));
+  const renderer = new THREE.WebGLRenderer({ antialias: Q.antialias, powerPreference: "high-performance" });
+  const keepSmooth = adapt(renderer);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.05;
+  renderer.toneMappingExposure = 1.1;
   mount.appendChild(renderer.domElement);
 
   const scene = new THREE.Scene();
   scene.fog = new THREE.Fog("#0b1830", 45, 120);
-  scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
-  scene.environmentIntensity = 0.32;
+  const tl = new THREE.TextureLoader();
+  // Photographed surfaces (Poly Haven, CC0)
+  const photo = (file, rx = 1, ry = 1, srgb = true) => {
+    const t = tl.load("assets/textures/" + file + ".webp");
+    t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); t.anisotropy = 8;
+    if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  };
   const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 220);
 
   /* ---------- Small helpers ---------- */
@@ -64,70 +70,37 @@ function start() {
   });
   const add = (map, opacity = 1) => new THREE.MeshBasicMaterial({ map, transparent: true, opacity, blending: THREE.AdditiveBlending, depthWrite: false, fog: false });
 
-  /* ---------- Dusk sky ---------- */
-  const skyTex = canvasTex(2048, 1024, (g, w, h) => {
-    const s = g.createLinearGradient(0, 0, 0, h * 0.52);
-    s.addColorStop(0, "#050b1c"); s.addColorStop(0.55, "#12294f"); s.addColorStop(0.85, "#33507a"); s.addColorStop(1, "#8a6a64");
-    g.fillStyle = s; g.fillRect(0, 0, w, h);
-    for (let i = 0; i < 170; i++) {
-      const y = rand(h * 0.2, h * 0.49), x = rand(0, w), r = rand(40, 190);
-      const c = g.createRadialGradient(x, y, 0, x, y, r);
-      c.addColorStop(0, rand() < 0.5 ? "rgba(150,170,205,0.07)" : "rgba(8,14,32,0.16)"); c.addColorStop(1, "rgba(0,0,0,0)");
-      g.save(); g.translate(0, y); g.scale(1, 0.2); g.translate(0, -y); g.fillStyle = c; g.fillRect(x - r, y - r, r * 2, r * 2); g.restore();
-    }
-    g.fillStyle = "#fff";
-    for (let i = 0; i < 260; i++) { g.globalAlpha = rand(0.15, 0.8); g.fillRect(rand(0, w), rand(0, h * 0.32), 1.5, 1.5); }
-  });
-  const sky = new THREE.Mesh(new THREE.SphereGeometry(150, 48, 24), new THREE.MeshBasicMaterial({ map: skyTex, side: THREE.BackSide, fog: false }));
+  /* ---------- Night sky (a photographed panorama, top half only) ---------- */
+  const skyTex = tl.load("assets/env/dusk.webp"); skyTex.colorSpace = THREE.SRGBColorSpace;
+  const sky = new THREE.Mesh(new THREE.SphereGeometry(150, 48, 24, 0, Math.PI * 2, 0, Math.PI * 0.53), new THREE.MeshBasicMaterial({ map: skyTex, side: THREE.BackSide, fog: false, color: "#b9c4dd" }));
+  sky.rotation.y = 2.2;
   scene.add(sky);
 
   /* ---------- Floor: mirror + a dark coat with puddles on top ---------- */
-  const mirror = new Reflector(new THREE.PlaneGeometry(120, 150), { textureWidth: small ? 512 : 1024, textureHeight: small ? 512 : 1024, clipBias: 0.002, color: 0x9a9a9a });
+  // Polished floor: the mirror image is softened, as on real sealed concrete
+  const soft = { ...Reflector.ReflectorShader, fragmentShader: Reflector.ReflectorShader.fragmentShader
+    .replace("vec4 base = texture2DProj( tDiffuse, vUv );", `vec2 q = vUv.xy / vUv.w; vec4 base = vec4( 0.0 );
+      for ( int i = 0; i < 12; i ++ ) { float a = float( i ) * 2.4; float r = 0.0011 * sqrt( float( i ) ); base += texture2D( tDiffuse, q + vec2( cos( a ), sin( a ) * 1.8 ) * r ); }
+      base /= 12.0;`)
+    .replace("blendOverlay( base.rgb, color )", "base.rgb * color") };
+  const mirror = new Reflector(new THREE.PlaneGeometry(120, 150), { textureWidth: Q.mirror, textureHeight: Q.mirror, clipBias: 0.002, color: 0xffffff, shader: soft, multisample: Q.tier === "high" ? 4 : 0 });
   mirror.rotation.x = -Math.PI / 2;
   mirror.position.set(0, 0, -20);
   scene.add(mirror);
-  const wet = canvasTex(1024, 1024, (g, w, h) => {
-    g.fillStyle = "rgba(14,17,24,0.80)"; g.fillRect(0, 0, w, h);
-    g.globalCompositeOperation = "destination-out";
-    for (let i = 0; i < 150; i++) {
-      const x = rand(0, w), y = rand(0, h), r = rand(30, 130);
-      const c = g.createRadialGradient(x, y, 0, x, y, r);
-      c.addColorStop(0, "rgba(0,0,0,0.34)"); c.addColorStop(1, "rgba(0,0,0,0)");
-      g.fillStyle = c; g.fillRect(x - r, y - r, r * 2, r * 2);
-    }
-    g.globalCompositeOperation = "source-over";
-    g.strokeStyle = "rgba(0,0,0,0.35)"; g.lineWidth = 2;
-    for (let i = 0; i <= 16; i++) { const k = (i / 16) * w; g.beginPath(); g.moveTo(k, 0); g.lineTo(k, h); g.moveTo(0, k); g.lineTo(w, k); g.stroke(); }
-  });
-  const yard = plane(120, 60, new THREE.MeshBasicMaterial({ map: wet, transparent: true, depthWrite: false }), 0, 0.01, 30.4);
+  const yard = plane(120, 60, new THREE.MeshStandardMaterial({ map: photo("asphalt_track_d", 30, 15), normalMap: photo("asphalt_track_n", 30, 15, false), roughness: 0.8, transparent: true, opacity: 0.72, depthWrite: false }), 0, 0.01, 30.4);
   yard.rotation.x = -Math.PI / 2;
-  const tiles = canvasTex(512, 512, (g, w, h) => {
-    g.fillStyle = "rgba(150,98,58,0.66)"; g.fillRect(0, 0, w, h);
-    g.strokeStyle = "rgba(60,32,14,0.5)"; g.lineWidth = 3; g.strokeRect(0, 0, w, h);
-  });
-  tiles.wrapS = tiles.wrapT = THREE.RepeatWrapping; tiles.repeat.set(8, 4.4);
+  const concreteFloor = (rx, ry) => new THREE.MeshStandardMaterial({ map: photo("concrete_floor_worn_001_d", rx, ry), color: "#d8d2ca", roughness: 0.75, transparent: true, opacity: 0.8, depthWrite: false });
   // A lobby behind the glass (z 0 → -14) opens into the main hall (z -14 → -74), wider and taller
   const LOBBY = 14, HALL_W = 44, HALL_END = -74, HALL_H = 7.6;
   const hallLen = -HALL_END - LOBBY, hallZ = (HALL_END - LOBBY) / 2;
-  const lobbyFloor = plane(25.6, LOBBY, new THREE.MeshBasicMaterial({ map: tiles, transparent: true, depthWrite: false }), 0, 0.01, -LOBBY / 2);
+  const lobbyFloor = plane(25.6, LOBBY, concreteFloor(6, 3.3), 0, 0.01, -LOBBY / 2);
   lobbyFloor.rotation.x = -Math.PI / 2;
-  const hallTiles = tiles.clone(); hallTiles.repeat.set(14, 19); hallTiles.needsUpdate = true;
-  const hallFloor = plane(HALL_W - 0.4, hallLen, new THREE.MeshBasicMaterial({ map: hallTiles, transparent: true, depthWrite: false }), 0, 0.012, hallZ);
+  const hallFloor = plane(HALL_W - 0.4, hallLen, concreteFloor(10, 14), 0, 0.012, hallZ);
   hallFloor.rotation.x = -Math.PI / 2;
 
   /* ---------- Building shell ---------- */
-  const rust = canvasTex(1024, 256, (g, w, h) => {
-    g.fillStyle = "#5e2c14"; g.fillRect(0, 0, w, h);
-    for (let i = 0; i < 2600; i++) { g.fillStyle = `rgba(${rand(90, 190) | 0},${rand(35, 85) | 0},${rand(10, 35) | 0},${rand(0.03, 0.16)})`; g.fillRect(rand(0, w), rand(-60, h), rand(1, 7), rand(20, 180)); }
-    g.fillStyle = "rgba(0,0,0,0.4)"; for (let i = 1; i < 7; i++) g.fillRect((i / 7) * w, 0, 3, h);
-  });
-  const concrete = canvasTex(512, 512, (g, w, h) => {
-    g.fillStyle = "#6a625c"; g.fillRect(0, 0, w, h);
-    for (let i = 0; i < 2600; i++) { const v = rand(60, 150) | 0; g.fillStyle = `rgba(${v},${v - 6},${v - 12},0.06)`; g.fillRect(rand(0, w), rand(0, h), rand(2, 40), rand(2, 14)); }
-    g.strokeStyle = "rgba(0,0,0,0.28)"; g.lineWidth = 3; for (let i = 0; i < 4; i++) g.strokeRect(0, i * 128, w, 128);
-  });
-  const rustMat = new THREE.MeshStandardMaterial({ map: rust, roughness: 0.75, metalness: 0.35, emissive: "#ff6a20", emissiveMap: rust, emissiveIntensity: 0.22 });
-  const concMat = new THREE.MeshStandardMaterial({ map: concrete, roughness: 0.95 });
+  const rustMat = new THREE.MeshStandardMaterial({ map: photo("rust_coarse_01_d", 5, 1), normalMap: photo("rust_coarse_01_n", 5, 1, false), roughness: 0.75, metalness: 0.2, emissive: "#ff6a20", emissiveMap: photo("rust_coarse_01_d", 5, 1), emissiveIntensity: 0.3 });
+  const concMat = new THREE.MeshStandardMaterial({ map: photo("concrete_wall_008_d", 1, 2), normalMap: photo("concrete_wall_008_n", 1, 2, false), roughness: 0.95 });
   const black = new THREE.MeshStandardMaterial({ color: "#14110f", roughness: 0.5, metalness: 0.5 });
   const led = new THREE.MeshBasicMaterial({ color: "#ff8a3c", toneMapped: false });
 
@@ -139,7 +112,7 @@ function start() {
   box(1.5, 7.2, 1.5, rustMat, 17.6, 3.6, 3.6);          // totem
   [1.2, 2.4, 3.6, 4.8, 6].forEach((y, i) => box(1.1 - i * 0.12, 0.1, 0.04, led, 17.6, y, 4.37));
   box(26.4, 0.4, LOBBY + 0.4, black, 0, 4.95, -LOBBY / 2);   // lobby ceiling
-  const wallMat = new THREE.MeshStandardMaterial({ color: "#8a5a36", roughness: 0.9 });
+  const wallMat = new THREE.MeshStandardMaterial({ map: photo("concrete_wall_008_d", 10, 1.5), normalMap: photo("concrete_wall_008_n", 10, 1.5, false), color: "#a39a90", roughness: 0.9 });
   [-13, 13].forEach((x) => box(0.3, 4.8, LOBBY + 0.4, wallMat, x, 2.4, -LOBBY / 2));
   // Main hall: ceiling, side walls, back wall, and the wall it shares with the lobby
   box(HALL_W + 0.6, 0.4, hallLen + 0.4, black, 0, HALL_H + 0.2, hallZ);
@@ -201,49 +174,25 @@ function start() {
   box(0.06, 1.3, 0.1, handle, -1.12, 1.5, 0.14, doorR);
 
   /* ---------- Inside ---------- */
-  const mural = canvasTex(2048, 512, (g, w, h) => {
-    const s = g.createLinearGradient(0, 0, 0, h);
-    s.addColorStop(0, "#8a4418"); s.addColorStop(0.5, "#f0a75a"); s.addColorStop(1, "#ffd9a0");
-    g.fillStyle = s; g.fillRect(0, 0, w, h);
-    g.fillStyle = "rgba(255,240,205,0.85)"; g.beginPath(); g.arc(w * 0.68, h * 0.42, 46, 0, 7); g.fill();
-    [["#d98544", 0.5, 70, 3.1, 0.4], ["#c06a2c", 0.6, 60, 4.3, 2], ["#9c4c1b", 0.72, 48, 5.2, 4.1], ["#74340f", 0.86, 34, 6.6, 1.2]].forEach(([c, y, a, f, ph]) => {
-      g.beginPath(); g.moveTo(0, h);
-      for (let x = 0; x <= w; x += 8) { const t = (x / w) * f + ph; g.lineTo(x, y * h - Math.abs(Math.sin(t)) ** 1.5 * a * 1.4 - Math.sin(t * 2.3) * a * 0.25); }
-      g.lineTo(w, h); g.fillStyle = c; g.fill();
-    });
-  });
-  plane(26, 4.8, new THREE.MeshBasicMaterial({ map: mural, color: "#d8c4b4" }), 0, 3.4, HALL_END + 0.05).scale.set((HALL_W - 0.6) / 26, 6.4 / 4.8, 1);
-  const lamp = new THREE.MeshBasicMaterial({ color: "#ffe9c8", toneMapped: false });
-  const spot = glow("rgba(255,214,150,0.5)");
-  for (let z = -2; z >= -LOBBY + 1; z -= 2.75) {
-    box(25.4, 0.12, 0.14, black, 0, 4.62, z);
-    for (let x = -10.5; x <= 10.5; x += 3) {
-      const l = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.2, 12), lamp);
-      l.position.set(x, 4.48, z); scene.add(l);
-      if ((x + z) % 2) plane(0.9, 0.9, add(spot, 0.8), x, 4.4, z + 0.02);
-    }
-  }
-  // Main hall lamps: instanced, since there are a few hundred
-  const lampXZ = [];
-  for (let z = -16.5; z > HALL_END + 1; z -= 3.5) {
-    box(HALL_W - 1, 0.12, 0.14, black, 0, HALL_H - 0.02, z);
-    for (let x = -19.5; x <= 19.5; x += 3) lampXZ.push([x, z]);
-  }
-  const lamps = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.13, 0.13, 0.22, 12), lamp, lampXZ.length);
-  const pools = new THREE.InstancedMesh(new THREE.PlaneGeometry(1.2, 1.2).rotateX(Math.PI / 2), add(spot, 0.75), lampXZ.length);
+  // Far wall: a huge screen showing a photographed desert road at sunrise
+  const mural = tl.load("assets/env/desert.webp"); mural.colorSpace = THREE.SRGBColorSpace; mural.wrapS = THREE.RepeatWrapping; mural.repeat.set(0.34, 0.46); mural.offset.set(0.5, 0);
+  plane(HALL_W - 1, 6.4, new THREE.MeshBasicMaterial({ map: mural, color: "#cfc6bd" }), 0, 3.6, HALL_END + 0.05);
+  // Ceiling: long soft light panels, like a photo studio. They also give the cars their highlights
+  const lamp = new THREE.MeshBasicMaterial({ color: new THREE.Color(5.2, 4.9, 4.5) });
+  const panels = [];
+  for (let z = -3; z > -LOBBY; z -= 4.2) [-8, 0, 8].forEach((x) => panels.push([x, 4.7, z, 5.4, 0.5]));
+  for (let z = -17.5; z > HALL_END + 1; z -= 5) [-16.6, -8.4, 0, 8.4, 16.6].forEach((x) => panels.push([x, HALL_H - 0.04, z, 6, 0.55]));
+  const strips = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 0.06, 1), lamp, panels.length);
   const mtx = new THREE.Matrix4();
-  lampXZ.forEach(([x, z], i) => {
-    lamps.setMatrixAt(i, mtx.makeTranslation(x, HALL_H - 0.14, z));
-    pools.setMatrixAt(i, mtx.makeTranslation(x, HALL_H - 0.26, z));
-  });
-  scene.add(lamps, pools);
-  scene.add(new THREE.HemisphereLight("#6f8fc4", "#2a1a10", 0.5));
+  panels.forEach(([x, y, z, w, d], i) => strips.setMatrixAt(i, mtx.makeScale(w, 1, d).setPosition(x, y, z)));
+  scene.add(strips);
+  scene.add(new THREE.HemisphereLight("#dfe6f2", "#4a423a", 0.55));
   const moon = new THREE.DirectionalLight("#7ea2e0", 0.7); moon.position.set(-12, 20, 24); scene.add(moon);
-  [[-7.6, 4.2, -5, 60, 22], [0, 4.2, -4.5, 90, 22], [7.6, 4.2, -5, 60, 22], [-12, 7, -24, 150, 30], [12, 7, -24, 150, 30], [-12, 7, -44, 150, 30], [12, 7, -44, 150, 30], [0, 7, -62, 200, 30]].forEach(([x, y, z, i, d]) => { const l = new THREE.PointLight("#ffc890", i, d, 1.8); l.position.set(x, y, z); scene.add(l); });
+  [[-7.6, 4.2, -5, 60, 22], [0, 4.2, -4.5, 90, 22], [7.6, 4.2, -5, 60, 22], [-12, 7, -24, 150, 30], [12, 7, -24, 150, 30], [-12, 7, -44, 150, 30], [12, 7, -44, 150, 30], [0, 7, -62, 200, 30]].forEach(([x, y, z, i, d]) => { const l = new THREE.PointLight("#ffeedd", i * 0.75, d, 1.8); l.position.set(x, y, z); scene.add(l); });
   const front = new THREE.PointLight("#ff8a3c", 40, 16, 1.7); front.position.set(0, 4.2, 3.4); scene.add(front);
 
   // Turntables
-  const discMat = new THREE.MeshStandardMaterial({ color: "#f2dfc4", roughness: 0.55 });
+  const discMat = new THREE.MeshStandardMaterial({ color: "#3a3937", roughness: 0.42, metalness: 0.1 });
   const spots = [[0, -7.4, 3], [-8, -7.2, 2.7], [8, -7.2, 2.7], [0, -62, 3.6]].map(([x, z, r]) => {
     const g = new THREE.Group(); g.position.set(x, 0, z); scene.add(g);
     const d = new THREE.Mesh(new THREE.CylinderGeometry(r, r + 0.05, 0.34, 72), discMat); d.position.y = 0.17; g.add(d);
@@ -257,7 +206,6 @@ function start() {
      The lobby turntables and every plinth in the hall carry a real vehicle
      from data.js. They start as light models; tapping one swaps in the
      full-detail version (see focusOn). Near ones load first. */
-  const tl = new THREE.TextureLoader();
   const turning = [];
   const queue = [];
   const plinth = (x, z, r) => {
@@ -268,7 +216,24 @@ function start() {
     turning.push(top);
     return top;
   };
-  reflect(scene.environment, 0.85);
+  // What the vehicles reflect: this very room (its light panels, walls and floor), captured once
+  const capture = () => {
+    mirror.visible = false;
+    const at = new THREE.Vector3(0, -1.3, 32);
+    scene.position.copy(at); scene.updateMatrixWorld(true);
+    const tone = renderer.toneMapping; renderer.toneMapping = THREE.NoToneMapping;
+    const keep = turning.concat(spots).map((t) => [t, t.visible]); keep.forEach(([t]) => (t.visible = false));
+    const pm = new THREE.PMREMGenerator(renderer);
+    scene.environment = null;
+    const env = pm.fromScene(scene, 0, 0.1, 100).texture;
+    pm.dispose();
+    keep.forEach(([t, v]) => (t.visible = v));
+    renderer.toneMapping = tone; mirror.visible = true;
+    scene.position.set(0, 0, 0); scene.updateMatrixWorld(true);
+    scene.environment = env; scene.environmentIntensity = 1;
+  };
+  capture();
+  THREE.DefaultLoadingManager.onLoad = () => { capture(); THREE.DefaultLoadingManager.onLoad = () => {}; };
   const put = (v, top, paint) => v && queue.push({ v, top, paint });
   const ferrari = window.CARS.find((c) => c.build);
   const bikes3d = window.BIKES.filter((v) => v.model3d);
@@ -284,20 +249,29 @@ function start() {
   const paints = ["#1d3c8f", "#e9e4da", "#16181c"];
   [[8.6, -20], [15.6, -23], [8.6, -30], [15.6, -33], [9.6, -40], [16.6, -43], [-10, -50], [10, -51], [-13, -60], [13, -60], [-9, -69], [9, -69]]
     .forEach(([x, z], i) => put(cars3d[i] || ferrari, plinth(x, z, 2.75), paints[(i - cars3d.length) % 3]));
+  // Prepare shaders in the background first, so the walk does not stutter when a vehicle appears
+  const ready = (m) => renderer.compileAsync(m, camera, scene).catch(() => {});
+  let loadedCount = 0;
   async function fill() {
-    for (let job; (job = queue.shift()); ) {
+    for (let job; loadedCount < Q.vehicles && (job = queue.shift()); ) {
+      loadedCount++;
       const { v, top, paint } = job;
-      try { top.userData.model = await loadVehicle(v, { lite: true, paint }); top.add(top.userData.model); }
+      try {
+        const m = await loadVehicle(v, { lite: true, paint });
+        await ready(m);
+        top.userData.model = m; top.add(m);
+      }
       catch (e) { console.warn("Model failed to load:", v.id, e); }
     }
   }
-  fill(); fill(); fill();   // three at a time
+  for (let i = 0; i < Q.loads; i++) fill();   // a few at a time
   // Close-up: replace the light model with the detailed one
   async function sharpen(top) {
     const light = top.userData.model;
-    if (!light || !light.userData.lite) return;
+    if (!Q.detail || !light || !light.userData.lite) return;
     try {
       const full = await loadVehicle(light.userData.vehicle);
+      await ready(full);
       if (top.userData.model !== light) return;
       top.add(full); top.remove(light); top.userData.model = full;
     } catch (e) { console.warn("Detailed model failed to load:", e); }
@@ -323,22 +297,6 @@ function start() {
     [-3, -7, -11].forEach((z, i) => list[i] && poster(list[i], side * 12.82, 2.55, z, -side * Math.PI / 2, 1));
     for (let i = 0; i < 16; i++) { const m = list[3 + i]; if (m) poster(m, side * (HALL_W / 2 - 0.18), 3.4, -17.5 - i * 3.4, -side * Math.PI / 2, 1.25); }
   });
-
-  /* ---------- Forecourt planting ---------- */
-  const leaf = new THREE.MeshStandardMaterial({ color: "#3c5538", roughness: 0.9, flatShading: true });
-  const rock = new THREE.MeshStandardMaterial({ color: "#5b4636", roughness: 1, flatShading: true });
-  const plant = (x, z, s) => {
-    const g = new THREE.Group();
-    for (let i = 0; i < 13; i++) {
-      const c = new THREE.Mesh(new THREE.ConeGeometry(0.07, rand(0.9, 1.5), 4), leaf);
-      c.geometry.translate(0, 0.6, 0);
-      c.rotation.set(rand(0.2, 1), (i / 13) * Math.PI * 2, 0, "YXZ");
-      g.add(c);
-    }
-    g.scale.setScalar(s); g.position.set(x, 0, z); scene.add(g);
-  };
-  [[-17.5, 4.5, 1.3], [-15.2, 5.6, 1], [-13.6, 4, 0.8], [15, 4.6, 1], [19.6, 5, 1.3], [20.6, 3, 1]].forEach((a) => plant(...a));
-  [[-16.4, 5.4, 0.7], [-14.2, 5, 0.45], [16.2, 5.4, 0.6], [18.9, 6, 0.8]].forEach(([x, z, r]) => { const m = new THREE.Mesh(new THREE.DodecahedronGeometry(r), rock); m.position.set(x, r * 0.3, z); m.scale.y = 0.6; scene.add(m); });
 
   /* ---------- Camera walk ---------- */
   const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -488,12 +446,12 @@ function start() {
     }
     turning.forEach((t) => (t.rotation.y += dt * (t === focus.top ? (focus.t > 0.999 ? 0.3 : 0) : 0.18)));
     hero.classList.toggle("is-inside", inside() && p < 0.995);
-    if (inside() && p < 0.995) hero.dataset.cursor = "Drag"; else delete hero.dataset.cursor;
     camera.fov = 40 + Math.min(p * 3, 1) * 14; camera.updateProjectionMatrix();
     doorL.position.x = -1.3 - state.doors * 2.5;
     doorR.position.x = 1.3 + state.doors * 2.5;
     spots.forEach((s, i) => (s.rotation.y += dt * (s === focus.top ? (focus.t > 0.999 ? 0.3 : 0) : i ? 0.12 : 0.22)));
     renderer.render(scene, camera);
+    keepSmooth();
   });
   mount.classList.add("is-ready");
 }

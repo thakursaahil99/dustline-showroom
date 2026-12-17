@@ -2,7 +2,7 @@
 
 Static site, no build step. The 3D pages need a local server (they do not work by double-clicking the file):
 
-    npx serve .
+    start-local.bat   (double-click)  or  npx serve .
 
 or use the VS Code "Live Server" extension.
 

@@ -6,24 +6,24 @@
    carry over. The chosen car turns slowly so you can see all of it.
    ========================================================================== */
 import * as THREE from "three";
-import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
-import { loadVehicle } from "./vehicle3d.js";
+import { loadVehicle, photoLight } from "./vehicle3d.js";
+import { Q, adapt } from "./quality.js";
 
 const section = document.querySelector(".lineup");
 const els = [...document.querySelectorAll(".lu-car")];
 const list = window.LINEUP_CARS || [];
 section.classList.add("is-3d");
 
-const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+const renderer = new THREE.WebGLRenderer({ antialias: Q.antialias, alpha: true });
+const keepSmooth = adapt(renderer, { min: 0.8 });
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.domElement.className = "lu-canvas";
 section.appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
-scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
-scene.add(new THREE.HemisphereLight("#ffffff", "#40302a", 1.2));
-const key = new THREE.DirectionalLight("#ffe2d0", 2.2);
+photoLight(renderer, "studio").then((map) => { scene.environment = map; scene.environmentIntensity = 0.55; });   // a real photo studio
+scene.add(new THREE.HemisphereLight("#ffffff", "#40302a", 0.15));
+const key = new THREE.DirectionalLight("#ffe2d0", 1.2);
 key.position.set(300, 800, 600);
 scene.add(key);
 
@@ -44,7 +44,7 @@ const cars = els.map((el, i) => {
   spin.rotation.y = base;
   const item = { el, body: el.querySelector(".lu-car__body"), holder, spin, base, length: 4.6, ready: false };
   if (v) {
-    loadVehicle(v, { shadow: false }).then((g) => {
+    loadVehicle(v, { lite: !Q.detail }).then((g) => {
       g.rotation.y = Math.PI / 2;   // models face +z: turn the nose to the right
       spin.add(g);
       item.length = g.userData.length;
@@ -93,4 +93,5 @@ renderer.setAnimationLoop(() => {
     }
   });
   renderer.render(scene, camera);
+  keepSmooth();
 });

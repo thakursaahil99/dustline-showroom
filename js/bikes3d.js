@@ -5,22 +5,22 @@
    its neighbours wait further back on each side.
    ========================================================================== */
 import * as THREE from "three";
-import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
-import { loadVehicle } from "./vehicle3d.js";
+import { loadVehicle, photoLight } from "./vehicle3d.js";
+import { Q, adapt } from "./quality.js";
 
 const bikes = window.BIKES;
 const mount = document.querySelector(".bk-track");
-const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+const renderer = new THREE.WebGLRenderer({ antialias: Q.antialias, alpha: true });
+const keepSmooth = adapt(renderer, { min: 0.8 });
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.05;
+renderer.toneMappingExposure = 1;
 mount.appendChild(renderer.domElement);
 renderer.domElement.className = "bk-canvas";
 
 const scene = new THREE.Scene();
-scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
-scene.add(new THREE.HemisphereLight("#ffffff", "#5a4a40", 1.1));
-const key = new THREE.DirectionalLight("#ffffff", 2);
+photoLight(renderer, "studio").then((map) => { scene.environment = map; scene.environmentIntensity = 0.5; });   // a real photo studio
+scene.add(new THREE.HemisphereLight("#ffffff", "#5a4a40", 0.15));
+const key = new THREE.DirectionalLight("#ffffff", 1.4);
 key.position.set(4, 8, 6);
 scene.add(key);
 
@@ -36,7 +36,7 @@ const loaded = new Set();
 function ensure(i) {
   if (loaded.has(i)) return;
   loaded.add(i);
-  loadVehicle(bikes[i]).then((m) => holders[i].add(m)).catch((e) => console.warn("Bike model failed:", e));
+  loadVehicle(bikes[i], { lite: !Q.detail }).then((m) => holders[i].add(m)).catch((e) => console.warn("Bike model failed:", e));
 }
 
 let current = 0;
@@ -87,4 +87,5 @@ renderer.setAnimationLoop(() => {
   const dt = Math.min(clock.getDelta(), 0.05);
   holders.forEach((g, i) => g.visible && (g.rotation.y += dt * (i === current ? 0.35 : 0.15)));
   renderer.render(scene, camera);
+  keepSmooth();
 });

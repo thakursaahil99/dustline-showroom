@@ -7,7 +7,8 @@ import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
-import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { photoLight, paintMaterial } from "./vehicle3d.js";
+import { Q, adapt } from "./quality.js";
 
 const car = window.CARS.find((c) => c.build);
 const stage = document.querySelector(".build__stage");
@@ -44,22 +45,21 @@ const GLASS = [
 ];
 // Scene lighting presets: CSS colours for the backdrop + renderer settings
 const LIGHTS = {
-  studio: { bg: "#d9d6d1", num: "#ffffff", floor: "rgba(0,0,0,0.10)", disc: "#c7c3bd", exposure: 0.9, key: "#ffffff", keyI: 1.2, rim: "#ffffff", rimI: 0.6, env: 1 },
-  sunset: { bg: "#e7884b", num: "#f6c49b", floor: "rgba(80,20,0,0.25)", disc: "#b8653a", exposure: 1.0, key: "#ffb36b", keyI: 2.6, rim: "#ff6a3d", rimI: 1.6, env: 0.7 },
-  night: { bg: "#0d1020", num: "#1b2140", floor: "rgba(0,0,0,0.5)", disc: "#151a30", exposure: 0.75, key: "#8fb1ff", keyI: 1.0, rim: "#ff5a1f", rimI: 3.2, env: 0.35 },
+  studio: { bg: "#d9d6d1", num: "#ffffff", floor: "rgba(0,0,0,0.10)", disc: "#c7c3bd", exposure: 0.9, key: "#ffffff", keyI: 1.2, rim: "#ffffff", rimI: 0.6, env: 0.6 },
+  sunset: { bg: "#e7884b", num: "#f6c49b", floor: "rgba(80,20,0,0.25)", disc: "#b8653a", exposure: 1.0, key: "#ffb36b", keyI: 2.6, rim: "#ff6a3d", rimI: 1.6, env: 0.5 },
+  night: { bg: "#0d1020", num: "#1b2140", floor: "rgba(0,0,0,0.5)", disc: "#151a30", exposure: 0.75, key: "#8fb1ff", keyI: 1.0, rim: "#ff5a1f", rimI: 3.2, env: 0.28 },
 };
 
 /* ---------- Renderer / scene ---------- */
-const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, stencil: true });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+const renderer = new THREE.WebGLRenderer({ antialias: Q.antialias, alpha: true, stencil: true });
+const keepSmooth = adapt(renderer, { min: 0.8 });
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 0.9;
 renderer.setClearColor(0x000000, 0);
 stage.appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
-const pmrem = new THREE.PMREMGenerator(renderer);
-scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+photoLight(renderer, "studio").then((map) => (scene.environment = map));   // a real photo studio
 
 const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 100);
 camera.position.set(9, 4, 9);
@@ -99,7 +99,7 @@ ring.position.y = 0.005;
 scene.add(ring);
 
 /* ---------- Materials ---------- */
-const bodyMat = new THREE.MeshPhysicalMaterial({ color: PAINTS[0].hex, metalness: 1, roughness: 0.45, clearcoat: 1, clearcoatRoughness: 0.03 });
+const bodyMat = paintMaterial(PAINTS[0].hex);
 const rimMat = new THREE.MeshStandardMaterial({ color: RIMS[0].hex, metalness: 1, roughness: RIMS[0].rough });
 const glassMat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: 0.25, roughness: 0, transmission: 1 });
 
@@ -250,7 +250,7 @@ function setLighting(name) {
   gsap.to(rim, { intensity: L.rimI, duration: d });
   document.querySelector(".build__loading")?.style.setProperty("color", name === "night" ? "#ccc" : "#333");
 }
-scene.environmentIntensity = 1;
+scene.environmentIntensity = 0.6;
 
 /* ---------- "Rev it": wheels spin up, camera shakes, then settle ---------- */
 const spin = { speed: 0 };
@@ -283,4 +283,5 @@ renderer.setAnimationLoop(() => {
   synced.forEach(([from, to]) => { to.color.copy(from.color); to.roughness = from.roughness; });
   controls.update();
   renderer.render(scene, camera);
+  keepSmooth();
 });

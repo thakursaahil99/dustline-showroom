@@ -259,29 +259,6 @@ html.entering::after { background: var(--accent); }
 }
 .curtain span { font-family: var(--font-display); font-size: clamp(48px, 10vw, 140px); text-transform: uppercase; font-style: italic; }
 
-/* ---------- Custom cursor (desktop only) ---------- */
-.cursor, .cursor-dot { position: fixed; top: 0; left: 0; z-index: 95; pointer-events: none; border-radius: 50%; }
-.cursor {
-  width: 42px;
-  height: 42px;
-  margin: -21px 0 0 -21px;
-  border: 1px solid rgba(243, 237, 228, 0.55);
-  display: grid;
-  place-items: center;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: #120a05;
-  transition: width 0.35s var(--ease), height 0.35s var(--ease), margin 0.35s var(--ease), background 0.3s, border-color 0.3s;
-  mix-blend-mode: normal;
-}
-/* Plain links: an outline ring, so the text under it stays readable */
-.cursor.is-hover { width: 54px; height: 54px; margin: -27px 0 0 -27px; background: rgba(255, 90, 31, 0.08); border-color: var(--accent); }
-/* Things with a label (View, Drag…): a filled disc with the word */
-.cursor.is-hover.has-label { width: 74px; height: 74px; margin: -37px 0 0 -37px; background: var(--accent); }
-.cursor-dot { width: 6px; height: 6px; margin: -3px 0 0 -3px; background: var(--accent); }
-@media (hover: none), (pointer: coarse) { .cursor, .cursor-dot { display: none; } }
 
 /* ---------- Shared bits ---------- */
 .split-line { overflow: hidden; display: block; }
@@ -654,8 +631,7 @@ html.entering::after { background: var(--accent); }
 .build__curtain { position: absolute; inset: 0 360px 42% 0; pointer-events: none; background: linear-gradient(180deg, rgba(0,0,0,0.14), transparent 30%, rgba(0,0,0,0.12)), repeating-linear-gradient(90deg, rgba(0,0,0,0.16) 0, rgba(255,255,255,0.2) 22px, rgba(255,255,255,0.05) 40px, rgba(0,0,0,0.16) 62px); }
 .build__floor { position: absolute; left: 0; right: 360px; bottom: 0; height: 42%; overflow: hidden; pointer-events: none; background: linear-gradient(180deg, rgba(0,0,0,0.34), rgba(0,0,0,0.12)), var(--scene-bg, #d9d6d1); box-shadow: inset 0 2px 0 rgba(255,255,255,0.18); }
 .build__num-reflect { position: absolute; left: 0; right: 0; top: 0; text-align: center; font-family: var(--font-display); font-size: clamp(200px, 36vw, 560px); line-height: 0.8; color: var(--num-color, #fff); transform: scaleY(-1) translateY(58%); transform-origin: 50% 0; opacity: 0.22; filter: blur(3px); }
-.build canvas { position: absolute; inset: 0 360px 0 0; width: calc(100% - 360px) !important; height: 100% !important; cursor: grab; outline: none; }
-.build canvas:active { cursor: grabbing; }
+.build canvas { position: absolute; inset: 0 360px 0 0; width: calc(100% - 360px) !important; height: 100% !important; outline: none; }
 .build__hint { z-index: 2; pointer-events: none; position: absolute; left: calc((100% - 360px) / 2); bottom: 26px; transform: translateX(-50%); padding: 8px 16px; border-radius: 99px; background: rgba(0,0,0,0.45); color: #fff; font-size: 12px; backdrop-filter: blur(6px); }
 .build__loading { position: absolute; inset: 0 360px 0 0; display: grid; place-items: center; font-size: 13px; letter-spacing: 0.2em; text-transform: uppercase; color: #333; }
 .build__panel {
@@ -819,8 +795,7 @@ html.entering::after { background: var(--accent); }
 
 /* Home: walk-in showroom free look */
 .hero { touch-action: pan-y; }
-.hero.is-inside { cursor: grab; }
-.hero.is-dragging { cursor: grabbing; user-select: none; }
+.hero.is-dragging { user-select: none; }
 .hero.is-inside .hero__step { pointer-events: none; }
 .hero__look {
   position: absolute; z-index: 2; left: 50%; bottom: 26px; transform: translate(-50%, 20px);
@@ -867,3 +842,6 @@ html.entering::after { background: var(--accent); }
 @media (max-aspect-ratio: 9/10) {
   .hero__focus { top: auto; bottom: 24px; left: 0; right: 0; margin: 0 auto; transform: none; width: min(440px, calc(100% - 2 * var(--pad))); }
 }
+
+/* Ride: light text stays readable over photographed skies */
+.ride-ui.is-dark .ride-title, .ride-ui.is-dark .ride-odo { text-shadow: 0 2px 18px rgba(0, 0, 0, 0.55); }

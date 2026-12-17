@@ -1,7 +1,7 @@
 /* ==========================================================================
    Shared layout for every page:
    nav, footer, first-visit loader, page-transition curtain,
-   custom cursor, Lenis smooth scroll and small text-split helpers.
+   Lenis smooth scroll and small text-split helpers.
 
    Page scripts wait for the intro to finish with:
      DL.onReady(() => { ...page animations... })
@@ -212,27 +212,6 @@
   // Back/forward cache: make sure the curtain is not stuck over the page
   window.addEventListener("pageshow", (e) => { if (e.persisted) gsap.set(curtain, { yPercent: 100 }); });
 
-  /* ---------- Cursor ---------- */
-  if (finePointer && !reduce) {
-    const ring = document.createElement("div");
-    ring.className = "cursor";
-    const dot = document.createElement("div");
-    dot.className = "cursor-dot";
-    document.body.append(ring, dot);
-    const rx = gsap.quickTo(ring, "x", { duration: 0.45, ease: "power3" });
-    const ry = gsap.quickTo(ring, "y", { duration: 0.45, ease: "power3" });
-    window.addEventListener("pointermove", (e) => {
-      gsap.set(dot, { x: e.clientX, y: e.clientY });
-      rx(e.clientX);
-      ry(e.clientY);
-    });
-    document.addEventListener("pointerover", (e) => {
-      const t = e.target.closest("a, button, [data-cursor], label, summary, select");
-      ring.classList.toggle("is-hover", !!t);
-      ring.textContent = (t && t.dataset.cursor) || "";
-      ring.classList.toggle("has-label", !!ring.textContent); // filled only when it carries a word
-    });
-  }
 
   /* ---------- Helpers shared with page scripts ---------- */
   // Wrap every character (or word) inside el in a span, keeping nested tags like <em>.

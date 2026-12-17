@@ -7,39 +7,46 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
-import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
-import { loadVehicle } from "./vehicle3d.js";
+import { loadVehicle, photoLight, paintMaterial } from "./vehicle3d.js";
+import { Q, adapt } from "./quality.js";
 
 const mount = document.querySelector(".ride-canvas");
 const ui = document.querySelector(".ride-ui");
 const isMobile = window.matchMedia("(max-width: 760px)").matches;
 
+// Each place: a photographed sky (assets/env), its light, and a ground texture. fog = the colour at the horizon
 const PALETTES = {
-  desert: { sky: "#f1e4d3", ground: "#e8c39a", hills: ["#e39a5c", "#d2703a", "#efbf8c"], arch: "#ff5a1f", curb: ["#ff5a1f", "#ffffff"], hemi: 1.3, sun: 1.6, dark: false },
-  track: { sky: "#eaeef1", ground: "#93ab7c", hills: ["#7b9766", "#a2bb87", "#62804f"], arch: "#e3222b", curb: ["#e3222b", "#ffffff"], hemi: 1.3, sun: 1.6, dark: false },
-  night: { sky: "#0a0e1c", ground: "#10142a", hills: ["#1a2042", "#222a55", "#131938"], arch: "#ff5a1f", curb: ["#ff5a1f", "#1c2244"], hemi: 0.35, sun: 0.4, dark: true },
-  alpine: { sky: "#dde8f2", ground: "#f3f6f9", hills: ["#ffffff", "#ccd7e2", "#a5b5c5"], arch: "#2b6cff", curb: ["#2b6cff", "#ffffff"], hemi: 1.2, sun: 1.4, dark: false },
+  desert: { env: "desert", turn: 0.4, fog: "#a89a72", ground: "leafy_grass_d", gain: 0.8, tint: "#d8cf9a", arch: "#ff5a1f", curb: ["#c8441a", "#e9e6e0"], light: 0.75, hemi: 0.2, sun: 2.2, sunColor: "#ffd9a8", dark: true },
+  track: { env: "track", turn: 2.4, fog: "#8f9690", ground: "leafy_grass_d", gain: 1.5, tint: "#a9b98a", arch: "#e3222b", curb: ["#b81d24", "#e9e6e0"], light: 0.9, hemi: 0.6, sun: 1.4, sunColor: "#ffffff", dark: false },
+  night: { env: "night", turn: 1.2, fog: "#1c1718", ground: "gravelly_sand_d", gain: 1.1, tint: "#7d7680", arch: "#ff5a1f", curb: ["#7a2c12", "#6c6a68"], light: 0.8, hemi: 0.15, sun: 0.25, sunColor: "#9db4e8", dark: true },
+  alpine: { env: "alpine", turn: 0.2, fog: "#aab4c0", ground: "snow_02_d", gain: 1.5, tint: "#f2f6fc", arch: "#2b6cff", curb: ["#2450a8", "#eef1f5"], light: 0.8, hemi: 0.2, sun: 1.8, sunColor: "#fff4e6", dark: true },
 };
 let palette = PALETTES.desert;
 
 /* ---------- Renderer / scene ---------- */
-const renderer = new THREE.WebGLRenderer({ antialias: !isMobile });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, isMobile ? 1.5 : 1.75));
+const renderer = new THREE.WebGLRenderer({ antialias: Q.antialias });
+const keepSmooth = adapt(renderer);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 0.95;
 mount.appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(palette.sky);
-scene.fog = new THREE.Fog(palette.sky, 40, 300);
-const pmrem = new THREE.PMREMGenerator(renderer);
-scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-scene.environmentIntensity = 0.8;
+scene.fog = new THREE.Fog(palette.fog, 60, 420);
+// The sky: the top half of a photographed panorama, carried along with the camera
+const skyLoader = new THREE.TextureLoader();
+const skyMap = (p) => { if (!p.sky) { p.sky = skyLoader.load("assets/env/" + p.env + ".webp"); p.sky.colorSpace = THREE.SRGBColorSpace; } return p.sky; };
+const sky = new THREE.Mesh(new THREE.SphereGeometry(480, 48, 24, 0, Math.PI * 2, 0, Math.PI * 0.53), new THREE.MeshBasicMaterial({ map: skyMap(palette), side: THREE.BackSide, fog: false, toneMapped: false, depthWrite: false }));
+sky.rotation.y = palette.turn; sky.renderOrder = -3;
+scene.add(sky);
+const light = (p) => (p.map ||= photoLight(renderer, p.env));
+light(palette).then((map) => (scene.environment = map));
+scene.environmentIntensity = palette.light;
+const groundMap = (p) => { if (!p.groundMap) { p.groundMap = skyLoader.load("assets/textures/" + p.ground + ".webp"); p.groundMap.colorSpace = THREE.SRGBColorSpace; p.groundMap.wrapS = p.groundMap.wrapT = THREE.RepeatWrapping; p.groundMap.repeat.set(700, 700); p.groundMap.anisotropy = 8; } return p.groundMap; };
 
 const camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.1, 600);
 
 const hemi = new THREE.HemisphereLight(0xffffff, 0x886644, palette.hemi);
-const sun = new THREE.DirectionalLight(0xffffff, palette.sun);
+const sun = new THREE.DirectionalLight(palette.sunColor, palette.sun);
 sun.position.set(40, 80, 20);
 scene.add(hemi, sun);
 
@@ -106,6 +113,17 @@ const roadTex = canvasTex(256, 256, (g, w, h) => {
   g.fillRect(w - 16, 0, 6, h);
   g.fillRect(w / 2 - 4, 0, 8, h * 0.5);
 });
+// Photographed asphalt under the painted lines
+const asphalt = new Image();
+asphalt.onload = () => {
+  const c = roadTex.image; c.width = c.height = 1024; const g = c.getContext("2d");
+  g.drawImage(asphalt, 0, 0, 1024, 1024); g.fillStyle = "rgba(20,20,24,0.5)"; g.fillRect(0, 0, 1024, 1024);
+  g.globalAlpha = 0.82; g.fillStyle = "#e8e4da"; g.fillRect(40, 0, 18, 1024); g.fillRect(966, 0, 18, 1024); g.fillRect(503, 0, 18, 440); g.globalAlpha = 1;
+  // wear: let some asphalt show through the paint
+  for (let i = 0; i < 5000; i++) { g.fillStyle = "rgba(45,45,48,0.25)"; g.fillRect(Math.random() * 1024, Math.random() * 1024, 3, 3); }
+  roadTex.dispose(); roadTex.needsUpdate = true;
+};
+asphalt.src = "assets/textures/asphalt_04_d.webp";
 const road = new THREE.Mesh(ribbon(-ROAD_W / 2, ROAD_W / 2, 900, 14), new THREE.MeshStandardMaterial({ map: roadTex, roughness: 0.85 }));
 scene.add(road);
 
@@ -122,43 +140,19 @@ scene.add(new THREE.Mesh(ribbon(ROAD_W / 2, ROAD_W / 2 + 1.4, 900, 4, 0.03), cur
 scene.add(new THREE.Mesh(ribbon(-ROAD_W / 2 - 1.4, -ROAD_W / 2, 900, 4, 0.03), curbMat));
 
 // Drawn first and without depth, so it can never cover the road lying on top of it
-const groundMat = new THREE.MeshLambertMaterial({ color: palette.ground, depthWrite: false });
+const groundMat = new THREE.MeshLambertMaterial({ map: groundMap(palette), color: palette.tint, depthWrite: false });
 const ground = new THREE.Mesh(new THREE.PlaneGeometry(4000, 4000), groundMat);
 ground.rotation.x = -Math.PI / 2;
 ground.position.set(0, -0.02, -700);
 ground.renderOrder = -1;
 scene.add(ground);
-
-/* ---------- Low-poly hills, kept clear of the road ---------- */
-const samples = Array.from({ length: 500 }, (_, i) => curve.getPointAt(i / 499));
-const distToRoad = (x, z) => samples.reduce((m, p) => Math.min(m, Math.hypot(p.x - x, p.z - z)), Infinity);
-const hillMats = palette.hills.map((c) => new THREE.MeshLambertMaterial({ color: c, flatShading: true }));
-const hillGeo = new THREE.ConeGeometry(1, 1, 6, 1);
-let rnd = 7;
-const rand = () => ((rnd = (rnd * 16807) % 2147483647) / 2147483647);
-for (let n = 0, placed = 0; n < 900 && placed < (isMobile ? 140 : 230); n++) {
-  const u = rand();
-  const p = curve.getPointAt(u);
-  const t = curve.getTangentAt(u);
-  const side = new THREE.Vector3().crossVectors(t, up).normalize().multiplyScalar(rand() < 0.5 ? -1 : 1);
-  const r = 6 + rand() * 26;
-  const off = ROAD_W + r + 4 + rand() * 90;
-  const x = p.x + side.x * off;
-  const z = p.z + side.z * off;
-  if (distToRoad(x, z) < r + ROAD_W) continue;
-  const m = new THREE.Mesh(hillGeo, hillMats[placed % 3]);
-  const h = 4 + rand() * (r * 0.9);
-  m.scale.set(r, h, r * (0.7 + rand() * 0.6));
-  m.position.set(x, h / 2, z);
-  m.rotation.y = rand() * Math.PI;
-  scene.add(m);
-  placed++;
-}
+groundMat.color.multiplyScalar(palette.gain);
+ui.classList.toggle("is-dark", palette.dark);
 
 /* ---------- Glowing arches over the road ---------- */
 const archMat = new THREE.MeshBasicMaterial({ color: palette.arch });
-const archGeo = new THREE.TorusGeometry(ROAD_W / 2 + 3, 0.22, 8, 64, Math.PI);
-const ARCH_GAP = 46;
+const archGeo = new THREE.TorusGeometry(ROAD_W / 2 + 3, 0.1, 8, 64, Math.PI);
+const ARCH_GAP = 190;
 for (let d = 60; d < LEN - 40; d += ARCH_GAP) {
   const u = d / LEN;
   const p = curve.getPointAt(u);
@@ -279,7 +273,7 @@ gltfLoader.setDRACOLoader(draco);
 const buildCar = window.CARS.find((c) => c.build);
 gltfLoader.load(buildCar.model, (gltf) => {
   car = gltf.scene.children[0];
-  car.getObjectByName("body").material = new THREE.MeshPhysicalMaterial({ color: "#ff5a1f", metalness: 1, roughness: 0.4, clearcoat: 1, clearcoatRoughness: 0.03 });
+  car.getObjectByName("body").material = paintMaterial("#d8410c");
   const detail = new THREE.MeshStandardMaterial({ color: "#222", metalness: 1, roughness: 0.4 });
   ["rim_fl", "rim_fr", "rim_rr", "rim_rl", "trim"].forEach((n) => (car.getObjectByName(n).material = detail));
   car.getObjectByName("glass").material = new THREE.MeshPhysicalMaterial({ color: "#222", metalness: 0.3, roughness: 0, transmission: 0.4 });
@@ -310,10 +304,13 @@ const tweenColor = (color, hex) => {
 };
 function setPalette(p) {
   palette = p;
-  tweenColor(scene.background, p.sky);
-  tweenColor(scene.fog.color, p.sky);
-  tweenColor(groundMat.color, p.ground);
-  hillMats.forEach((m, i) => tweenColor(m.color, p.hills[i]));
+  // a quick dip to black hides the change of place
+  gsap.fromTo(renderer.domElement, { opacity: 0.15 }, { opacity: 1, duration: 0.9, ease: "power2.out" });
+  sky.material.map = skyMap(p); sky.rotation.y = p.turn;
+  groundMat.map = groundMap(p); groundMat.color.set(p.tint).multiplyScalar(p.gain);
+  scene.fog.color.set(p.fog); sun.color.set(p.sunColor);
+  light(p).then((map) => { if (palette === p) scene.environment = map; });
+  scene.environmentIntensity = p.light;
   tweenColor(archMat.color, p.arch);
   gsap.to(hemi, { intensity: p.hemi, duration: 1.2 });
   gsap.to(sun, { intensity: p.sun, duration: 1.2 });
@@ -399,7 +396,8 @@ function frame() {
   endCard.style.opacity = endO;
   endCard.classList.toggle("is-on", endO > 0.6);
 
-  renderer.render(scene, camera);
+  sky.position.copy(camera.position);
+  if (!document.hidden) { renderer.render(scene, camera); keepSmooth(); }
   requestAnimationFrame(frame);
 }
 
