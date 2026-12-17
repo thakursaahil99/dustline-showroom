@@ -10,4 +10,5 @@ or use the VS Code "Live Server" extension.
 - Page titles and descriptions also contain the brand name: edit them in each .html file
 - The booking form (js/contact.js) does not send anything yet. Connect it to a backend before launch.
 - Photos are Creative Commons and need the attribution shown on credits.html.
-- The licence of the 3D car model is not confirmed. Check or replace it before commercial use.
+- 3D models (assets/models/real) are Creative Commons models from Sketchfab, via the Objaverse dataset. Licences are as listed there; the attribution on credits.html is required. "lite" holds lighter copies for pages with many vehicles.
+- Vehicle specs have not been checked against the makers. Verify them before launch.

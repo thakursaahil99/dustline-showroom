@@ -557,9 +557,8 @@ html.entering::after { background: var(--accent); }
 .lu-car__body { position: relative; display: block; }
 .lineup__panel .btn { transition: none; }
 .lu-car__body::before { content: ""; position: absolute; left: 4%; right: 4%; bottom: -3%; height: 14%; border-radius: 50%; background: rgba(0,0,0,0.6); filter: blur(10px); }
-.lu-car__body img { position: relative; width: 100%; transition: translate 0.4s var(--ease); }
-.lu-car:hover .lu-car__body img:first-child { translate: 0 -6px; }
-.lu-car .lu-car__reflect { position: absolute; top: 97%; left: 0; transform: scaleY(-1); opacity: 0.28; filter: blur(2px); mask-image: linear-gradient(0deg, #000 0%, transparent 65%); pointer-events: none; }
+/* the 3D car is drawn over this empty box (cars3d.js) */
+.lu-car__box { display: block; width: 100%; aspect-ratio: 2.35; }
 .lu-car__name { position: absolute; left: 0; right: 0; top: calc(100% + 5.5vh); }
 .lu-car__name b { display: block; font-family: var(--font-display); font-weight: 400; font-size: clamp(16px, 1.7vw, 28px); text-transform: uppercase; }
 .lu-car__name small { font-size: 12px; color: rgba(255,255,255,0.6); }
@@ -580,7 +579,6 @@ html.entering::after { background: var(--accent); }
   .lu-car__name small { display: none; }
   .lu-car:nth-child(1) { --c: 0; --r: 0; } .lu-car:nth-child(2) { --c: 1; --r: 0; } .lu-car:nth-child(3) { --c: 0; --r: 1; } .lu-car:nth-child(4) { --c: 1; --r: 1; } .lu-car:nth-child(5) { --c: 0.5; --r: 2; }
   .lu-car__name { top: calc(100% + 4px); }
-  .lu-car .lu-car__reflect { display: none; }
   .lineup__panel { left: var(--pad); width: auto; top: auto; bottom: 80px; transform: none; }
   .lineup__panel p:not(.eyebrow) { display: none; }
   .lineup__panel h2 { margin: 6px 0 0; font-size: 36px; }
@@ -842,8 +840,6 @@ html.entering::after { background: var(--accent); }
 
 /* Cars: the line-up is drawn in 3D over the (hidden) photos, which still set each car's size */
 .lu-canvas { position: absolute; inset: 0; z-index: 3; width: 100% !important; height: 100% !important; pointer-events: none; }
-.lineup.is-3d .lu-car__body img { visibility: hidden; }
-.lineup.is-3d .lu-car .lu-car__reflect { display: none; }
 
 /* Home: tap a vehicle for a close-up card */
 .hero__focus {

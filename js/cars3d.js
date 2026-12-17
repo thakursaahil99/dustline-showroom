@@ -40,14 +40,12 @@ const cars = els.map((el, i) => {
   holder.visible = false;
   scene.add(holder);
   const v = list[i];
-  const base = v && v.faces === "left" ? Math.PI - 0.6 : 0.6;
+  const base = v && v.faces === "left" ? Math.PI + 0.6 : -0.6;   // nose towards you, three-quarter view
   spin.rotation.y = base;
   const item = { el, body: el.querySelector(".lu-car__body"), holder, spin, base, length: 4.6, ready: false };
   if (v) {
     loadVehicle(v, { shadow: false }).then((g) => {
-      // lay every model lengthways along x first
-      const size = new THREE.Box3().setFromObject(g).getSize(new THREE.Vector3());
-      if (size.z > size.x) g.rotation.y = Math.PI / 2;
+      g.rotation.y = Math.PI / 2;   // models face +z: turn the nose to the right
       spin.add(g);
       item.length = g.userData.length;
       item.ready = true;

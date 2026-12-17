@@ -5,11 +5,9 @@
    the car on the turntable. home.js drives window.SHOWROOM from the scroll.
    ========================================================================== */
 import * as THREE from "three";
-import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { Reflector } from "three/addons/objects/Reflector.js";
-import { loadVehicle } from "./vehicle3d.js";
+import { loadVehicle, reflect } from "./vehicle3d.js";
 
 const state = (window.SHOWROOM = window.SHOWROOM || { p: 0, doors: 0 });
 const mount = document.querySelector(".hero__scene");
@@ -255,34 +253,13 @@ function start() {
   });
   spots[0].rotation.y = 0.5; spots[1].rotation.y = -2.5; spots[2].rotation.y = 2.5;
 
-  // The 3D car, three paint jobs
-  const draco = new DRACOLoader(); draco.setDecoderPath("assets/vendor/three/draco/");
-  const loader = new GLTFLoader(); loader.setDRACOLoader(draco);
-  const data = window.CARS.find((c) => c.build);
-  loader.load(data.model, (gltf) => {
-    const base = gltf.scene.children[0];
-    const ao = new THREE.TextureLoader().load(data.modelShadow);
-    const metal = new THREE.MeshStandardMaterial({ color: "#d0d0d0", metalness: 1, roughness: 0.3 });
-    const dark = new THREE.MeshPhysicalMaterial({ color: "#0d0f12", metalness: 0.4, roughness: 0.05 });
-    ["#ff5a1f", "#e9e4da", "#16181c", "#1d3c8f"].forEach((paint, i) => {
-      const car = base.clone(true);
-      car.getObjectByName("body").material = new THREE.MeshPhysicalMaterial({ color: paint, metalness: 0.75, roughness: 0.38, clearcoat: 1, clearcoatRoughness: 0.04, envMapIntensity: 2.2 });
-      ["rim_fl", "rim_fr", "rim_rr", "rim_rl", "trim"].forEach((n) => (car.getObjectByName(n).material = metal));
-      car.getObjectByName("glass").material = dark;
-      const sh = new THREE.Mesh(new THREE.PlaneGeometry(0.655 * 4, 1.3 * 4), new THREE.MeshBasicMaterial({ map: ao, blending: THREE.MultiplyBlending, toneMapped: false, transparent: true, premultipliedAlpha: true }));
-      sh.rotation.x = -Math.PI / 2; sh.position.y = 0.01; sh.renderOrder = 2;
-      car.add(sh);
-      car.userData.vehicle = data;
-      spots[i].add(car);
-    });
-  });
-
-  /* ---------- Filling the hall with 3D models ----------
-     Every bike and car stands on a slowly turning plinth with a soft
-     contact shadow under it. Models come in any size, so each one is
-     scaled to a real length and set down on the plinth. */
+  /* ---------- Filling the showroom with 3D models ----------
+     The lobby turntables and every plinth in the hall carry a real vehicle
+     from data.js. They start as light models; tapping one swaps in the
+     full-detail version (see focusOn). Near ones load first. */
   const tl = new THREE.TextureLoader();
   const turning = [];
+  const queue = [];
   const plinth = (x, z, r) => {
     const g = new THREE.Group(); g.position.set(x, 0, z); scene.add(g);
     const d = new THREE.Mesh(new THREE.CylinderGeometry(r, r + 0.05, 0.24, 48), discMat); d.position.y = 0.12; g.add(d);
@@ -291,19 +268,40 @@ function start() {
     turning.push(top);
     return top;
   };
-  const place = (v, x, z, r) => {
-    const top = plinth(x, z, r);
-    loadVehicle(v).then((m) => top.add(m)).catch((e) => console.warn("Model failed to load:", v.id, e));
-  };
-  // Every bike and car in data.js that has a 3D model (the Ferrari already has the turntables)
+  reflect(scene.environment, 0.85);
+  const put = (v, top, paint) => v && queue.push({ v, top, paint });
+  const ferrari = window.CARS.find((c) => c.build);
   const bikes3d = window.BIKES.filter((v) => v.model3d);
   const cars3d = window.CARS.filter((v) => v.model3d && !v.build);
+  const take = (id) => { const i = cars3d.findIndex((c) => c.id === id); return i < 0 ? null : cars3d.splice(i, 1)[0]; };
+  // Lobby: the Ferrari in the middle, two supercars either side, another Ferrari at the far end
+  put(ferrari, spots[0], "#c40d0d");
+  put(take("lamborghini-aventador-ultimae") || ferrari, spots[1], "#e9e4da");
+  put(take("porsche-911-gt3-rs") || ferrari, spots[2], "#16181c");
+  put(ferrari, spots[3], "#f2b705");
   // Bikes fill the left of the hall in a 3 × 4 grid, cars the right and the back
-  const bikeSpots = [];
-  for (let row = 0; row < 4; row++) for (const x of [-18.5, -13.5, -8.5]) bikeSpots.push([x, -19 - row * 7]);
-  bikeSpots.forEach(([x, z], i) => bikes3d.length && place(bikes3d[i % bikes3d.length], x, z, 1.45));
-  [[10.5, -20], [17.5, -20], [10.5, -30], [17.5, -30], [10.5, -40], [17.5, -40], [-15, -50], [15, -50], [-15, -60], [15, -60], [-9, -69], [9, -69]]
-    .forEach(([x, z], i) => cars3d.length && place(cars3d[i % cars3d.length], x, z, 2.75));
+  for (let row = 0, i = 0; row < 4; row++) for (const x of [-6.8, -11.8, -16.8]) put(bikes3d[i++ % bikes3d.length], plinth(x, -19 - row * 7, 1.45));
+  const paints = ["#1d3c8f", "#e9e4da", "#16181c"];
+  [[8.6, -20], [15.6, -23], [8.6, -30], [15.6, -33], [9.6, -40], [16.6, -43], [-10, -50], [10, -51], [-13, -60], [13, -60], [-9, -69], [9, -69]]
+    .forEach(([x, z], i) => put(cars3d[i] || ferrari, plinth(x, z, 2.75), paints[(i - cars3d.length) % 3]));
+  async function fill() {
+    for (let job; (job = queue.shift()); ) {
+      const { v, top, paint } = job;
+      try { top.userData.model = await loadVehicle(v, { lite: true, paint }); top.add(top.userData.model); }
+      catch (e) { console.warn("Model failed to load:", v.id, e); }
+    }
+  }
+  fill(); fill(); fill();   // three at a time
+  // Close-up: replace the light model with the detailed one
+  async function sharpen(top) {
+    const light = top.userData.model;
+    if (!light || !light.userData.lite) return;
+    try {
+      const full = await loadVehicle(light.userData.vehicle);
+      if (top.userData.model !== light) return;
+      top.add(full); top.remove(light); top.userData.model = full;
+    } catch (e) { console.warn("Detailed model failed to load:", e); }
+  }
 
   // Catalogue photos on the walls: cars on the left, bikes on the right
   const plate = (text, sub) => canvasTex(512, 96, (g, w, h) => {
@@ -408,7 +406,14 @@ function start() {
     const tall = camera.aspect < 0.9;
     focus.pos.copy(centre).addScaledVector(away, (isBike ? 4.2 : 7) * (tall ? 1.6 : 1)).setY((isBike ? 1.5 : 2) + (tall ? 0.4 : 0));
     focus.look.copy(centre).setY((isBike ? 0.9 : 0.8) - (tall ? (isBike ? 1.1 : 2) : 0));
+    // on wide screens look a little to its right, so it stands clear of the card
+    if (!tall) focus.look.addScaledVector(new THREE.Vector3(away.z, 0, -away.x), isBike ? 0.75 : 1.5);
+    // turn it to a three-quarter view, the short way round
+    const want = Math.atan2(away.x, away.z) - 0.7;
+    const turn = Math.atan2(Math.sin(want - top.rotation.y), Math.cos(want - top.rotation.y));
+    gsap.to(top.rotation, { y: top.rotation.y + turn, duration: 1.4, ease: "power3.inOut", overwrite: true });
     focus.on = true; focus.top = top; focus.p = state.p;
+    sharpen(top);
     gsap.to(focus, { t: 1, duration: 1.2, ease: "power3.inOut", overwrite: true });
     gsap.to(top.position, { y: top.userData.baseY + 0.12, duration: 1, ease: "power3.out", overwrite: true });
     gsap.to(top.scale, { x: 1.15, y: 1.15, z: 1.15, duration: 1, ease: "power3.out", overwrite: true });
@@ -481,13 +486,13 @@ function start() {
       at.lerp(focus.look, focus.t);
       camera.lookAt(at);
     }
-    turning.forEach((t) => (t.rotation.y += dt * (t === focus.top ? 0.6 : 0.18)));
+    turning.forEach((t) => (t.rotation.y += dt * (t === focus.top ? (focus.t > 0.999 ? 0.3 : 0) : 0.18)));
     hero.classList.toggle("is-inside", inside() && p < 0.995);
     if (inside() && p < 0.995) hero.dataset.cursor = "Drag"; else delete hero.dataset.cursor;
     camera.fov = 40 + Math.min(p * 3, 1) * 14; camera.updateProjectionMatrix();
     doorL.position.x = -1.3 - state.doors * 2.5;
     doorR.position.x = 1.3 + state.doors * 2.5;
-    spots.forEach((s, i) => (s.rotation.y += dt * (s === focus.top ? 0.6 : i ? 0.12 : 0.22)));
+    spots.forEach((s, i) => (s.rotation.y += dt * (s === focus.top ? (focus.t > 0.999 ? 0.3 : 0) : i ? 0.12 : 0.22)));
     renderer.render(scene, camera);
   });
   mount.classList.add("is-ready");

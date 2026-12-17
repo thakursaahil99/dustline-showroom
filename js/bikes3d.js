@@ -28,6 +28,7 @@ const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
 const holders = bikes.map(() => {
   const g = new THREE.Group();
   g.visible = false;
+  g.rotation.y = -0.95;   // three-quarter view to start with
   scene.add(g);
   return g;
 });
@@ -74,7 +75,7 @@ function resize() {
   renderer.setSize(w, h, false);
   camera.aspect = w / h;
   // keep the bike a similar size on any screen
-  camera.position.set(0, small() ? 1.6 : 1.25, small() ? 9.5 : 6.6);
+  camera.position.set(0, small() ? 1.6 : 1.25, small() ? 9 : 6.1);
   camera.lookAt(0, small() ? 0.55 : 0.75, 0);
   camera.updateProjectionMatrix();
 }

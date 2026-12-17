@@ -259,10 +259,10 @@ lineup.forEach(async (v, i) => {
 
   if (!v.model3d) return;
   const w = window.BIKES.includes(v) ? 2.2 : 4.6;
-  const body = await loadVehicle(v);           // real 3D model with its own contact shadow
+  const body = await loadVehicle(v, { lite: true });   // real 3D model with its own contact shadow
   const shade = new THREE.Group();
   const tag = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 3.6 * (180 / 1024)), new THREE.MeshBasicMaterial({ map: await labelTex(v.name, v.brand) }));
-  tag.position.set(w * 0.22, 0.5, 0.5);
+  tag.position.set(w * 0.22, 0.5, v.model3d.length / 2 + 0.25); // in front of the nose
   tag.rotation.z = 0.03;
   spot.add(shade, body, tag);
   scene.add(spot);

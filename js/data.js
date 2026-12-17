@@ -15,7 +15,7 @@ window.SITE = {
   phone: "+91 98765 43210",
   email: "hello@example.com",
   hours: ["Mon–Sat · 10:00–20:00", "Sun · 11:00–18:00"],
-  featured: ["ferrari-458", "bmw-s1000rr", "porsche-911"],
+  featured: ["ferrari-458", "ducati-panigale-v4", "porsche-911"],
 
   scenes: {
     hero: {
@@ -40,12 +40,8 @@ window.SITE = {
     },
   },
 
-  // Credits that are not photos (3D model)
-  extraCredits: [
-    // Taken from the three.js examples. The original Sketchfab page is disabled, so the licence
-    // could not be confirmed: check it (or swap the model) before commercial use.
-    { what: "3D car model (Build and Ride pages)", title: "Ferrari 458 Italia", creator: "vicent091036 (via three.js examples)", license: "unknown", lv: "", licenseLabel: "Licence not confirmed", licenseUrl: "https://github.com/mrdoob/three.js/tree/dev/examples/models/gltf", landing: "https://github.com/mrdoob/three.js/blob/dev/examples/webgl_materials_car.html", thumb: "" },
-  ],
+  // Credits that belong to no photo on this page (3D model credits are added at the bottom)
+  extraCredits: [],
 };
 
 window.SPEC_LABELS = {
@@ -57,6 +53,13 @@ window.SPEC_LABELS = {
   accel: "0–100 km/h",
 };
 
+/* Every vehicle has its own detailed 3D model:
+     model3d.file    full-detail .glb, used for close-ups and on the Bikes and Cars pages
+     model3d.lite    lighter version, used where many vehicles are on screen at once
+     model3d.length  real length in metres
+     model3d.flip    true if the file's nose points the other way
+   All models are normalised: standing on y = 0, nose towards +z. */
+
 /* ---------- Cars ---------- */
 window.CARS = [
   {
@@ -66,54 +69,59 @@ window.CARS = [
     badge: "458",
     category: "supercar",
     categoryLabel: "Supercar",
-    build: true, // this one has the 3D model on the Build page
+    build: true,
     model: "assets/models/ferrari.glb",
     modelShadow: "assets/models/ferrari_ao.png",
     img: "assets/img/cars/ferrari-458.jpg",
-    cutout: "assets/img/cars/cut/ferrari-458.webp", // background removed; used in the line-up, Home and Ride
-    faces: "right", // which way the nose points, so it drives in forwards
+    cutout: "assets/img/cars/cut/ferrari-458.webp",
+    faces: "right",
     blurb: "A naturally aspirated V8 that revs to 9,000 rpm. The last of its kind, and it sounds like it.",
     specs: { engine: "4,497 cc V8", power: "570 PS", torque: "540 Nm", accel: "3.4 s", top: "325+ km/h" },
     credit: { title: "2011 Ferrari 458 Italia DCT S-A 4.5 Front", creator: "Vauxford", license: "by-sa", lv: "4.0", landing: "https://commons.wikimedia.org/w/index.php?curid=68582851" },
+    model3d: { file: "assets/models/ferrari.glb", paint: "#c40d0d", length: 4.53, flip: true },
+    modelCredit: { title: "Ferrari 458 Italia", creator: "vicent091036 (via three.js examples)", license: "by", lv: "4.0", landing: "https://sketchfab.com/3d-models/57bf6cc56931426e87494f554df1dab6" },
   },
   {
     id: "lamborghini-huracan",
     brand: "Lamborghini",
-    name: "Huracán EVO",
+    name: "Huracán EVO Spyder",
     category: "supercar",
     categoryLabel: "Supercar",
-    img: "assets/img/cars/lamborghini-huracan.jpg",
-    cutout: "assets/img/cars/cut/lamborghini-huracan.webp", // background removed; used in the line-up, Home and Ride
-    faces: "left", // which way the nose points, so it drives in forwards
-    blurb: "Ten cylinders, all-wheel drive and rear-wheel steering. Theatre at any speed.",
-    specs: { engine: "5,204 cc V10", power: "640 PS", torque: "600 Nm", accel: "2.9 s", top: "325+ km/h" },
-    credit: { title: "Lamborghini Huracan Evo Genf 2019 1Y7A5452", creator: "Alexander Migl", license: "by-sa", lv: "4.0", landing: "https://commons.wikimedia.org/w/index.php?curid=77664752" },
+    blurb: "Ten cylinders and no roof. Theatre at any speed, now with the sky included.",
+    specs: { engine: "5,204 cc V10", power: "640 PS", torque: "600 Nm", accel: "3.1 s", top: "325 km/h" },
+    img: "assets/img/cars/lamborghini-huracan.webp",
+    credit: { title: "Lamborghini Huracan Evo Spyder, GIMS 2019, Le Grand-Saconnex (GIMS0852)", creator: "Matti Blume", license: "by-sa", lv: "4.0", landing: "https://commons.wikimedia.org/wiki/File:Lamborghini_Huracan_Evo_Spyder,_GIMS_2019,_Le_Grand-Saconnex_(GIMS0852).jpg" },
+    faces: "right",
+    model3d: { file: "assets/models/real/lamborghini-huracan.glb", lite: "assets/models/real/lite/lamborghini-huracan.glb", length: 4.52 },
+    modelCredit: { title: "Huracan EVO RWD Spyder opt 22", creator: "RealityConvertible1768", license: "by", lv: "4.0", landing: "https://sketchfab.com/3d-models/1ea43d772bf346d1bef3a172dddad228" },
   },
   {
     id: "porsche-911",
     brand: "Porsche",
-    name: "911 Carrera S",
+    name: "911 Carrera 4S",
     category: "sports",
     categoryLabel: "Sports car",
-    img: "assets/img/cars/porsche-911.jpg",
-    cutout: "assets/img/cars/cut/porsche-911.webp", // background removed; used in the line-up, Home and Ride
-    faces: "left", // which way the nose points, so it drives in forwards
-    blurb: "The 992-generation 911: a daily driver on Monday, a track tool on Sunday.",
-    specs: { engine: "2,981 cc twin-turbo flat-6", power: "450 PS", torque: "530 Nm", accel: "3.7 s", top: "308 km/h" },
-    credit: { title: "2019 Porsche 911 Carrera S S-A 3.0 Front", creator: "Vauxford", license: "by-sa", lv: "4.0", landing: "https://commons.wikimedia.org/w/index.php?curid=85855652" },
+    blurb: "The 991: rear-engined, all-wheel drive, and easy enough to drive to work.",
+    specs: { engine: "3,800 cc flat-6", power: "400 PS", torque: "440 Nm", accel: "4.3 s", top: "297 km/h" },
+    img: "assets/img/cars/porsche-911.webp",
+    credit: { title: "2013 Porsche 911 Carrera 4S (991) (9626546987)", creator: "David Villarreal Fernández", license: "by-sa", lv: "2.0", landing: "https://commons.wikimedia.org/wiki/File:2013_Porsche_911_Carrera_4S_(991)_(9626546987).jpg" },
+    faces: "right",
+    model3d: { file: "assets/models/real/porsche-911.glb", lite: "assets/models/real/lite/porsche-911.glb", length: 4.5 },
+    modelCredit: { title: "(FREE) Porsche 911 Carrera 4S", creator: "Karol Miklas", license: "by-sa", lv: "4.0", landing: "https://sketchfab.com/3d-models/d01b254483794de3819786d93e0e1ebf" },
   },
   {
     id: "mustang-gt",
     brand: "Ford",
-    name: "Mustang GT",
+    name: "Mustang ROUSH Stage 3",
     category: "muscle",
     categoryLabel: "Muscle",
-    img: "assets/img/cars/mustang-gt.jpg",
-    cutout: "assets/img/cars/cut/mustang-gt.webp", // background removed; used in the line-up, Home and Ride
-    faces: "left", // which way the nose points, so it drives in forwards
-    blurb: "A 5.0-litre V8, rear-wheel drive and a soundtrack that turns every tunnel into a concert hall.",
-    specs: { engine: "5,038 cc V8", power: "450 PS", torque: "529 Nm", accel: "4.3 s", top: "250 km/h" },
-    credit: { title: "2019 Ford Mustang GT Blue", creator: "MrWalkr", license: "by-sa", lv: "4.0", landing: "https://commons.wikimedia.org/w/index.php?curid=120404648" },
+    blurb: "A Mustang GT with a supercharger and a body kit from ROUSH. Subtle was never the plan.",
+    specs: { engine: "5.0 L supercharged V8", power: "710 hp", torque: "827 Nm", accel: "Not stated", top: "Not stated" },
+    img: "assets/img/cars/mustang-gt.webp",
+    credit: { title: "Ford Mustang Roush Stage 3 at Legendy 2018 in Prague", creator: "Jiří Sedláček", license: "by-sa", lv: "4.0", landing: "https://commons.wikimedia.org/wiki/File:Ford_Mustang_Roush_Stage_3_at_Legendy_2018_in_Prague.jpg" },
+    faces: "right",
+    model3d: { file: "assets/models/real/mustang-gt.glb", lite: "assets/models/real/lite/mustang-gt.glb", length: 4.79 },
+    modelCredit: { title: "Ford Mustang ROUSH 2019 - Stage 3", creator: "_the.render.box_", license: "by", lv: "4.0", landing: "https://sketchfab.com/3d-models/c3be292e50774be98bac9de749579d80" },
   },
   {
     id: "defender-110",
@@ -122,613 +130,287 @@ window.CARS = [
     category: "offroad",
     categoryLabel: "Off-road",
     img: "assets/img/cars/defender-110.jpg",
-    cutout: "assets/img/cars/cut/defender-110.webp", // background removed; used in the line-up, Home and Ride
-    faces: "right", // which way the nose points, so it drives in forwards
+    cutout: "assets/img/cars/cut/defender-110.webp",
+    faces: "right",
     blurb: "The classic box. Permanent four-wheel drive and a low-range box for places without roads.",
     specs: { engine: "2,198 cc turbo-diesel", power: "122 PS", torque: "360 Nm", accel: "≈ 16 s", top: "145 km/h" },
     credit: { title: "Land Rover Defender 110 Station Wagon 2016 - front", creator: "DeFacto", license: "by-sa", lv: "4.0", landing: "https://commons.wikimedia.org/w/index.php?curid=50908293" },
+    model3d: { file: "assets/models/real/defender-110.glb", lite: "assets/models/real/lite/defender-110.glb", length: 4.64 },
+    modelCredit: { title: "Land Rover Defender 110", creator: "meeww", license: "by", lv: "4.0", landing: "https://sketchfab.com/3d-models/5773ec04488b46148816b5f7a9f3f44f" },
+  },
+  {
+    id: "lamborghini-aventador-ultimae",
+    brand: "Lamborghini",
+    name: "Aventador Ultimae",
+    category: "supercar",
+    categoryLabel: "Supercar",
+    blurb: "The last Lamborghini with a V12 and no electric help. A loud goodbye.",
+    specs: { engine: "6,498 cc V12", power: "780 PS", torque: "720 Nm", accel: "2.8 s", top: "355 km/h" },
+    img: "assets/img/cars/lamborghini-aventador-ultimae.webp",
+    credit: { title: "Lamborghini Aventador Ultimae 2", creator: "Calreyn88", license: "by-sa", lv: "4.0", landing: "https://commons.wikimedia.org/wiki/File:Lamborghini_Aventador_Ultimae_2.jpg" },
+    faces: "right",
+    model3d: { file: "assets/models/real/lamborghini-aventador-ultimae.glb", lite: "assets/models/real/lite/lamborghini-aventador-ultimae.glb", length: 4.87 },
+    modelCredit: { title: "Lamborghini Aventador LP780-4 Ultimae", creator: "Hari", license: "by", lv: "4.0", landing: "https://sketchfab.com/3d-models/2f88b85ed5334f87a93c799f50a4d76b" },
+  },
+  {
+    id: "porsche-911-gt3-rs",
+    brand: "Porsche",
+    name: "911 GT3 RS",
+    category: "sports",
+    categoryLabel: "Sports car",
+    blurb: "A 911 for people who know their lap times. The wing is not decoration.",
+    specs: { engine: "3,996 cc flat-6", power: "500 PS", torque: "460 Nm", accel: "3.3 s", top: "310 km/h" },
+    img: "assets/img/cars/porsche-911-gt3-rs.webp",
+    credit: { title: "Porsche 991 GT3 RS (38290030481)", creator: "Alexandre Prévot from Nancy, France", license: "by-sa", lv: "2.0", landing: "https://commons.wikimedia.org/wiki/File:Porsche_991_GT3_RS_(38290030481).jpg" },
+    faces: "right",
+    model3d: { file: "assets/models/real/porsche-911-gt3-rs.glb", lite: "assets/models/real/lite/porsche-911-gt3-rs.glb", length: 4.55 },
+    modelCredit: { title: "Porsche 911 GT3", creator: "ChevroletSS", license: "by", lv: "4.0", landing: "https://sketchfab.com/3d-models/78d5c47ab2554c2592b7e499179a0792" },
+  },
+  {
+    id: "nissan-gtr-r35",
+    brand: "Nissan",
+    name: "GT-R",
+    category: "sports",
+    categoryLabel: "Sports car",
+    blurb: "The car that kept embarrassing cars at twice its price.",
+    specs: { engine: "3,799 cc twin-turbo V6", power: "570 PS", torque: "637 Nm", accel: "2.8 s", top: "315 km/h" },
+    img: "assets/img/cars/nissan-gtr-r35.webp",
+    credit: { title: "Nissan GT-R R35 FL1 Vibrant Red", creator: "Ethan Llamas", license: "by-sa", lv: "4.0", landing: "https://commons.wikimedia.org/wiki/File:Nissan_GT-R_R35_FL1_Vibrant_Red.jpg" },
+    faces: "right",
+    model3d: { file: "assets/models/real/nissan-gtr-r35.glb", lite: "assets/models/real/lite/nissan-gtr-r35.glb", length: 4.67 },
+    modelCredit: { title: "Nissan GT-R 2008 red", creator: "TGRRRR", license: "by", lv: "4.0", landing: "https://sketchfab.com/3d-models/c8cd27c3c8cf4e2d86da031f1e98f8c8" },
+  },
+  {
+    id: "toyota-gr-supra",
+    brand: "Toyota",
+    name: "GR Supra",
+    category: "sports",
+    categoryLabel: "Sports car",
+    blurb: "Short wheelbase, straight-six, long history.",
+    specs: { engine: "2,998 cc turbo inline-6", power: "340 PS", torque: "500 Nm", accel: "4.3 s", top: "250 km/h" },
+    img: "assets/img/cars/toyota-gr-supra.webp",
+    credit: { title: "Dülmen, Auto Bertels, Toyota GR Supra -- 2021 -- 9539", creator: "Dietmar Rabich", license: "by-sa", lv: "4.0", landing: "https://commons.wikimedia.org/wiki/File:D%C3%BClmen,_Auto_Bertels,_Toyota_GR_Supra_--_2021_--_9539.jpg" },
+    faces: "right",
+    model3d: { file: "assets/models/real/toyota-gr-supra.glb", lite: "assets/models/real/lite/toyota-gr-supra.glb", length: 4.38 },
+    modelCredit: { title: "Toyota GR Supra", creator: "thelightning", license: "by", lv: "4.0", landing: "https://sketchfab.com/3d-models/9231f2d5e71a43dd87603dc0b339d99d" },
+  },
+  {
+    id: "mercedes-g500",
+    brand: "Mercedes-Benz",
+    name: "G 500",
+    category: "offroad",
+    categoryLabel: "Off-road",
+    blurb: "Three locking differentials and the sound of a bank vault when you shut the door.",
+    specs: { engine: "3,982 cc twin-turbo V8", power: "422 PS", torque: "610 Nm", accel: "5.9 s", top: "210 km/h" },
+    img: "assets/img/cars/mercedes-g500.webp",
+    credit: { title: "Mercedes-Benz G-Klasse (W463) G 500 (2019) (52715750126)", creator: "Charles from Port Chester, New York", license: "by", lv: "2.0", landing: "https://commons.wikimedia.org/wiki/File:Mercedes-Benz_G-Klasse_(W463)_G_500_(2019)_(52715750126).jpg" },
+    faces: "right",
+    model3d: { file: "assets/models/real/mercedes-g500.glb", lite: "assets/models/real/lite/mercedes-g500.glb", length: 4.82 },
+    modelCredit: { title: "Mercedes-Benz G500 (2018)", creator: "arttujulin", license: "by", lv: "4.0", landing: "https://sketchfab.com/3d-models/40570e04d85642c886b0ff64ca9b44dd" },
+  },
+  {
+    id: "range-rover-sport-svr",
+    brand: "Land Rover",
+    name: "Range Rover Sport SVR",
+    category: "offroad",
+    categoryLabel: "Off-road",
+    blurb: "A supercharged V8 in an SUV that still wades through rivers.",
+    specs: { engine: "5,000 cc supercharged V8", power: "550 PS", torque: "680 Nm", accel: "4.7 s", top: "260 km/h" },
+    img: "assets/img/cars/range-rover-sport-svr.webp",
+    credit: { title: "Range Rover Sport SVR, IAA 2017, Frankfurt (1Y7A3071)", creator: "Matti Blume", license: "by-sa", lv: "4.0", landing: "https://commons.wikimedia.org/wiki/File:Range_Rover_Sport_SVR,_IAA_2017,_Frankfurt_(1Y7A3071).jpg" },
+    faces: "right",
+    model3d: { file: "assets/models/real/range-rover-sport-svr.glb", lite: "assets/models/real/lite/range-rover-sport-svr.glb", length: 4.88 },
+    modelCredit: { title: "Range Rover Sport (2018)", creator: "Weitstern", license: "by", lv: "4.0", landing: "https://sketchfab.com/3d-models/d0820434bec045a2b141a4e1f71d192e" },
+  },
+  {
+    id: "jeep-wrangler",
+    brand: "Jeep",
+    name: "Wrangler",
+    category: "offroad",
+    categoryLabel: "Off-road",
+    blurb: "Take the roof off, take the doors off, then find a hill.",
+    specs: { engine: "3,604 cc V6", power: "284 PS", torque: "347 Nm", accel: "≈ 8 s", top: "180 km/h" },
+    img: "assets/img/cars/jeep-wrangler.webp",
+    credit: { title: "Jeep JK Wrangler Sahara 2-Door Convertible", creator: "Bull-Doser", license: "pdm", lv: "1.0", landing: "https://commons.wikimedia.org/wiki/File:Jeep_JK_Wrangler_Sahara_2-Door_Convertible.jpg" },
+    faces: "right",
+    model3d: { file: "assets/models/real/jeep-wrangler.glb", lite: "assets/models/real/lite/jeep-wrangler.glb", length: 4.2 },
+    modelCredit: { title: "Jeep Wrangler 3D Model", creator: "Suyog modak", license: "by", lv: "4.0", landing: "https://sketchfab.com/3d-models/531f120594d946be8cd9d87b5095f856" },
   },
 ];
 
-/* ---------- Bikes ----------
-   cutout: background-removed PNG used in the carousel
-   photo:  the original photo (used on Home and Credits)
-   colors: [top, bottom] of the carousel background gradient            */
+/* ---------- Bikes ---------- */
 window.BIKES = [
   {
-    id: "bmw-s1000rr",
-    brand: "BMW Motorrad",
-    name: "S 1000 RR",
-    year: "2010",
+    id: "ducati-panigale-v4",
+    brand: "Ducati",
+    name: "Panigale V4",
+    year: "2025",
     type: "Superbike",
-    cutout: "assets/img/bikes/bmw-s1000rr.webp",
-    photo: "assets/img/bikes/photos/bmw-s1000rr.jpg",
-    colors: ["#5a4708", "#efe3b4"],
-    blurb: "BMW's first superbike, and it arrived as the most powerful in its class.",
-    specs: { engine: "999 cc inline-4", power: "193 hp", torque: "112 Nm", weight: "204 kg", top: "299+ km/h" },
-    credit: { title: "BMW S1000 RR Studio", creator: "Stefan Krause, Germany", license: "by-sa", lv: "3.0", landing: "https://commons.wikimedia.org/w/index.php?curid=10024325" },
+    photo: "assets/img/models/ducati-panigale-v4.webp",
+    colors: ["#5a0715", "#f1c3cb"],
+    blurb: "Lap-time electronics for people who are not MotoGP riders. Weight is without fuel.",
+    specs: { engine: "1,103 cc V4", power: "216 PS", torque: "121 Nm", weight: "191 kg", top: "Not stated" },
+    credit: { title: "Ducati Panigale V4S 2025", creator: "AVMOTO", license: "by-sa", lv: "4.0", landing: "https://commons.wikimedia.org/wiki/File:Ducati_Panigale_V4S_2025.jpg" },
+    model3d: { file: "assets/models/real/ducati-panigale-v4.glb", lite: "assets/models/real/lite/ducati-panigale-v4.glb", length: 2.1 },
+    modelCredit: { title: "Ducati Panigale V4", creator: "ROY", license: "by", lv: "4.0", landing: "https://sketchfab.com/3d-models/47f87e3d70f644289e34cbff91255d0c" },
   },
   {
-    id: "kawasaki-zx10r",
+    id: "kawasaki-ninja-h2r",
     brand: "Kawasaki",
-    name: "Ninja ZX-10R",
-    year: "2018",
-    type: "Superbike",
-    cutout: "assets/img/bikes/kawasaki-zx10r.webp",
-    photo: "assets/img/bikes/photos/kawasaki-zx10r.jpg",
-    colors: ["#143a10", "#cfe6c1"],
-    blurb: "Built on what Kawasaki learned winning World Superbike titles.",
-    specs: { engine: "998 cc inline-4", power: "200 PS", torque: "114 Nm", weight: "206 kg", top: "299 km/h" },
-    credit: { title: "Kawasaki Ninja ZX-10R - Mondial de l'Automobile de Paris 2018 - 004", creator: "Thesupermat", license: "by-sa", lv: "4.0", landing: "https://commons.wikimedia.org/w/index.php?curid=73802402" },
+    name: "Ninja H2R",
+    year: "2015",
+    type: "Track only",
+    colors: ["#0f1a12", "#b9d3bb"],
+    blurb: "Supercharged, and too loud and too fast for any public road. Track days only.",
+    specs: { engine: "998 cc supercharged inline-4", power: "310 PS", torque: "165 Nm", weight: "216 kg", top: "Not stated" },
+    photo: "assets/img/bikes/photos/kawasaki-ninja-h2r.webp",
+    credit: { title: "Kawasaki Ninja H2R (19786257286)", creator: "Daniel Hartwig from San Mateo, CA, USA", license: "by", lv: "2.0", landing: "https://commons.wikimedia.org/wiki/File:Kawasaki_Ninja_H2R_(19786257286).jpg" },
+    model3d: { file: "assets/models/real/kawasaki-ninja-h2r.glb", lite: "assets/models/real/lite/kawasaki-ninja-h2r.glb", length: 2.25 },
+    modelCredit: { title: "Kawasaki H2R", creator: "BOSTJAN", license: "by", lv: "4.0", landing: "https://sketchfab.com/3d-models/6dde401e539c47be8ecd0faabb798df3" },
   },
   {
-    id: "ktm-1290-super-duke-r",
-    brand: "KTM",
-    name: "1290 Super Duke R",
-    year: "2014",
-    type: "Hyper naked",
-    cutout: "assets/img/bikes/ktm-1290-super-duke-r.webp",
-    photo: "assets/img/bikes/photos/ktm-1290-super-duke-r.jpg",
-    colors: ["#6a2a06", "#f6d3b6"],
-    blurb: "\"The Beast\". A huge V-twin with no fairing to hide behind.",
-    specs: { engine: "1,301 cc V-twin", power: "180 hp", torque: "144 Nm", weight: "189 kg dry", top: "290 km/h" },
-    credit: { title: "KTM 1290 Super Duke R", creator: "Cjp24", license: "by-sa", lv: "4.0", landing: "https://commons.wikimedia.org/w/index.php?curid=40027869" },
+    id: "kawasaki-ninja-650",
+    brand: "Kawasaki",
+    name: "Ninja 650",
+    year: "2017",
+    type: "Sport",
+    colors: ["#123d12", "#d2ecc6"],
+    blurb: "The sportbike you can ride every day without complaining about your wrists.",
+    specs: { engine: "649 cc parallel twin", power: "68 PS", torque: "64 Nm", weight: "193 kg", top: "Not stated" },
+    photo: "assets/img/bikes/photos/kawasaki-ninja-650.webp",
+    credit: { title: "Moscow, Kawasaki Ninja 650 01", creator: "Retired electrician", license: "cc0", lv: "1.0", landing: "https://commons.wikimedia.org/wiki/File:Moscow,_Kawasaki_Ninja_650_01.jpg" },
+    model3d: { file: "assets/models/real/kawasaki-ninja-650.glb", lite: "assets/models/real/lite/kawasaki-ninja-650.glb", length: 2.06 },
+    modelCredit: { title: "Kawasaki Ninja 650", creator: "alban", license: "by", lv: "4.0", landing: "https://sketchfab.com/3d-models/a0fcb1b23e6948639a09d804939f7c70" },
   },
   {
-    id: "yamaha-r1",
+    id: "ducati-supersport",
+    brand: "Ducati",
+    name: "SuperSport",
+    year: "2017",
+    type: "Sport",
+    colors: ["#54101a", "#f0cccc"],
+    blurb: "Superbike looks, with handlebars your back will thank you for.",
+    specs: { engine: "937 cc L-twin", power: "113 PS", torque: "97 Nm", weight: "210 kg", top: "Not stated" },
+    photo: "assets/img/bikes/photos/ducati-supersport.webp",
+    credit: { title: "Duc SuperSport 939", creator: "D4NIELZ", license: "by-sa", lv: "4.0", landing: "https://commons.wikimedia.org/wiki/File:Duc_SuperSport_939.jpg" },
+    model3d: { file: "assets/models/real/ducati-supersport.glb", lite: "assets/models/real/lite/ducati-supersport.glb", length: 2.07 },
+    modelCredit: { title: "Motorcycle [Ducati Super Sports]", creator: "Noah", license: "by", lv: "4.0", landing: "https://sketchfab.com/3d-models/ee644039cc634ae88be57e68a83c4aeb" },
+  },
+  {
+    id: "yamaha-r3",
     brand: "Yamaha",
-    name: "YZF-R1",
-    year: "1998",
-    type: "Superbike",
-    cutout: "assets/img/bikes/yamaha-r1.webp",
-    photo: "assets/img/bikes/photos/yamaha-r1.jpg",
-    colors: ["#11365a", "#cfe0ef"],
-    blurb: "The original R1 that rewrote the litre-class rulebook. A modern classic.",
-    specs: { engine: "998 cc inline-4", power: "150 PS", torque: "108 Nm", weight: "177 kg dry", top: "270 km/h" },
-    credit: { title: "1998 Yamaha YZF-R1 in the Yamaha Communication Plaza", creator: "Rainmaker47", license: "by-sa", lv: "4.0", landing: "https://commons.wikimedia.org/w/index.php?curid=44271112" },
+    name: "YZF-R3",
+    year: "2015",
+    type: "Sport",
+    colors: ["#0d1f5c", "#c6d2f2"],
+    blurb: "Small engine, big grin. The easiest way into an R-series Yamaha.",
+    specs: { engine: "321 cc parallel twin", power: "42 PS", torque: "29.6 Nm", weight: "169 kg", top: "Not stated" },
+    photo: "assets/img/bikes/photos/yamaha-r3.webp",
+    credit: { title: "YZF-R3 2015", creator: "Kuro202", license: "by-sa", lv: "4.0", landing: "https://commons.wikimedia.org/wiki/File:YZF-R3_2015.jpg" },
+    model3d: { file: "assets/models/real/yamaha-r3.glb", lite: "assets/models/real/lite/yamaha-r3.glb", length: 2.09 },
+    modelCredit: { title: "yamaha yzf-r3 2017", creator: "e-restrepo1114", license: "by", lv: "4.0", landing: "https://sketchfab.com/3d-models/e346487f74504cc780a4aa6b92c5ee24" },
   },
   {
-    id: "re-himalayan",
-    brand: "Royal Enfield",
-    name: "Himalayan",
-    year: "2020",
+    id: "suzuki-gsx-r750",
+    brand: "Suzuki",
+    name: "GSX-R750",
+    year: "2011",
+    type: "Superbike",
+    colors: ["#4d1414", "#efd0cd"],
+    blurb: "The size in between that nobody else makes any more.",
+    specs: { engine: "750 cc inline-4", power: "150 PS", torque: "86 Nm", weight: "190 kg", top: "Not stated" },
+    photo: "assets/img/bikes/photos/suzuki-gsx-r750.webp",
+    credit: { title: "2011 Suzuki GSX-R750", creator: "Muaddib.1402", license: "by-sa", lv: "3.0", landing: "https://commons.wikimedia.org/wiki/File:2011_Suzuki_GSX-R750.jpg" },
+    model3d: { file: "assets/models/real/suzuki-gsx-r750.glb", lite: "assets/models/real/lite/suzuki-gsx-r750.glb", length: 2.04 },
+    modelCredit: { title: "Suzuki Motorcycle", creator: "3d.tech", license: "by", lv: "4.0", landing: "https://sketchfab.com/3d-models/f1ac66f82029492b9f1cb72e34787b6c" },
+  },
+  {
+    id: "ducati-monster-796",
+    brand: "Ducati",
+    name: "Monster 796",
+    year: "2010",
+    type: "Naked",
+    colors: ["#4a0d0d", "#eccaca"],
+    blurb: "A trellis frame, an L-twin and nothing it doesn't need.",
+    specs: { engine: "803 cc L-twin", power: "87 PS", torque: "78 Nm", weight: "167 kg dry", top: "Not stated" },
+    photo: "assets/img/bikes/photos/ducati-monster-796.webp",
+    credit: { title: "Monster 796", creator: "Monster1000", license: "by-sa", lv: "3.0", landing: "https://commons.wikimedia.org/wiki/File:Monster_796.jpg" },
+    model3d: { file: "assets/models/real/ducati-monster-796.glb", lite: "assets/models/real/lite/ducati-monster-796.glb", length: 2.1 },
+    modelCredit: { title: "Ducati Monster", creator: "Charly Hayoz", license: "by", lv: "4.0", landing: "https://sketchfab.com/3d-models/8c5f5943533e47b8af90873f6c6c8563" },
+  },
+  {
+    id: "ducati-xdiavel-s",
+    brand: "Ducati",
+    name: "XDiavel S",
+    year: "2016",
+    type: "Cruiser",
+    colors: ["#1c1c1f", "#cfcfd3"],
+    blurb: "A cruiser that leans like a Ducati, with a belt drive and feet-forward pegs.",
+    specs: { engine: "1,262 cc L-twin", power: "156 PS", torque: "129 Nm", weight: "247 kg", top: "Not stated" },
+    photo: "assets/img/bikes/photos/ducati-xdiavel-s.webp",
+    credit: { title: "Ducati XDiavel, Windsor, Ontario, 2025-07-01", creator: "Crisco 1492", license: "by-sa", lv: "4.0", landing: "https://commons.wikimedia.org/wiki/File:Ducati_XDiavel,_Windsor,_Ontario,_2025-07-01.jpg" },
+    model3d: { file: "assets/models/real/ducati-xdiavel-s.glb", lite: "assets/models/real/lite/ducati-xdiavel-s.glb", length: 2.24 },
+    modelCredit: { title: "2016 Ducati XDiavel S", creator: "everhard", license: "by", lv: "4.0", landing: "https://sketchfab.com/3d-models/46978b70448942bcaacfd4dd243ac98d" },
+  },
+  {
+    id: "harley-breakout",
+    brand: "Harley-Davidson",
+    name: "Breakout 117",
+    year: "2024",
+    type: "Cruiser",
+    colors: ["#20262e", "#cdd5de"],
+    blurb: "Long, low and followed by a 240-section rear tyre.",
+    specs: { engine: "1,923 cc V-twin", power: "103 PS", torque: "168 Nm", weight: "309 kg", top: "Not stated" },
+    photo: "assets/img/models/harley-breakout.webp",
+    credit: { title: "2024 Harley-Davidson Breakout 117 (1)", creator: "Cjp24", landing: "https://commons.wikimedia.org/wiki/File:2024_Harley-Davidson_Breakout_117_(1).jpg", license: "by-sa", lv: "4.0" },
+    model3d: { file: "assets/models/real/harley-breakout.glb", lite: "assets/models/real/lite/harley-breakout.glb", length: 2.38 },
+    modelCredit: { title: "Harley Davidson Breakout", creator: "FWSean", license: "by", lv: "4.0", landing: "https://sketchfab.com/3d-models/7d446ec9135c4e35892714d117b37268" },
+  },
+  {
+    id: "triumph-bonneville-t100",
+    brand: "Triumph",
+    name: "Bonneville T100",
+    year: "2010",
+    type: "Classic",
+    colors: ["#26221d", "#ddd3c4"],
+    blurb: "The shape people draw when you ask them to draw a motorcycle.",
+    specs: { engine: "865 cc parallel twin", power: "68 PS", torque: "68 Nm", weight: "230 kg", top: "Not stated" },
+    photo: "assets/img/bikes/photos/triumph-bonneville-t100.webp",
+    credit: { title: "Triumph Bonneville T100, Left Side", creator: "Fletcher6", license: "by", lv: "3.0", landing: "https://commons.wikimedia.org/wiki/File:Triumph_Bonneville_T100,_Left_Side.jpg" },
+    model3d: { file: "assets/models/real/triumph-bonneville-t100.glb", lite: "assets/models/real/lite/triumph-bonneville-t100.glb", length: 2.13 },
+    modelCredit: { title: "Triumph motorbike", creator: "alban", license: "by", lv: "4.0", landing: "https://sketchfab.com/3d-models/30be28bffc1c4635b0401c6f00cbbdf0" },
+  },
+  {
+    id: "honda-africa-twin",
+    brand: "Honda",
+    name: "Africa Twin",
+    year: "2025",
     type: "Adventure",
-    cutout: "assets/img/bikes/re-himalayan.webp",
-    photo: "assets/img/bikes/photos/re-himalayan.jpg",
-    colors: ["#3b4634", "#e2e3d2"],
-    blurb: "Simple, tough and happy at altitude. Built for roads that stop being roads.",
-    specs: { engine: "411 cc single", power: "24.3 bhp", torque: "32 Nm", weight: "199 kg", top: "130 km/h" },
-    credit: { title: "2020 Royal Enfield Himalayan (1)", creator: "John Wilson", license: "by-sa", lv: "4.0", landing: "https://commons.wikimedia.org/w/index.php?curid=93776799" },
+    colors: ["#122a5a", "#d4dcec"],
+    blurb: "Named after the Dakar bikes. Also very good at going to the office.",
+    specs: { engine: "1,084 cc parallel twin", power: "102 PS", torque: "112 Nm", weight: "231 kg", top: "Not stated" },
+    photo: "assets/img/models/honda-africa-twin.webp",
+    credit: { title: "Honda Africa Twin 2025", creator: "AVMOTO", landing: "https://commons.wikimedia.org/wiki/File:Honda_Africa_Twin_2025.jpg", license: "by-sa", lv: "4.0" },
+    model3d: { file: "assets/models/real/honda-africa-twin.glb", lite: "assets/models/real/lite/honda-africa-twin.glb", length: 2.33 },
+    modelCredit: { title: "Honda Africa Twin Motorbike", creator: "alban", license: "by", lv: "4.0", landing: "https://sketchfab.com/3d-models/21d1679f7d7449bc8d38da537cbaf72d" },
+  },
+  {
+    id: "bmw-r-ninet",
+    brand: "BMW Motorrad",
+    name: "R nineT",
+    year: "2016",
+    type: "Classic",
+    colors: ["#1d1a15", "#ddd2bd"],
+    blurb: "An air-cooled boxer twin, built to be taken apart and personalised.",
+    specs: { engine: "1,170 cc boxer twin", power: "110 PS", torque: "119 Nm", weight: "222 kg", top: "Not stated" },
+    photo: "assets/img/models/bmw-r12-ninet.webp",
+    credit: { title: "BMW R nineT (MSP16)", creator: "Jakub \"Flyz1\" Maciejewski", landing: "https://commons.wikimedia.org/wiki/File:BMW_R_nineT_(MSP16).jpg", license: "by-sa", lv: "4.0" },
+    model3d: { file: "assets/models/real/bmw-r-ninet.glb", lite: "assets/models/real/lite/bmw-r-ninet.glb", length: 2.11 },
+    modelCredit: { title: "Motorbike bmw r ninet", creator: "Joe Roechow", license: "by", lv: "4.0", landing: "https://sketchfab.com/3d-models/3ec4459f787d4872b263496118c9a9e0" },
   },
 ];
 
-/* ---------- 3D models (generated) ---------- */
-/* Every vehicle has a 3D model: model3d.file is the .glb, model3d.paint the body colour.
-   The low-poly models are generic shapes standing in for each vehicle (only the Ferrari is
-   the real thing), so the paint is what ties each one to its photo. Model credits below. */
-(function () {
-  const models = {"ferrari-458":["assets/models/ferrari.glb","#c40d0d"],"lamborghini-huracan":["assets/models/vehicles/supercar.glb","#ff6a00"],"porsche-911":["assets/models/vehicles/nissan-gtr.glb","#c3c7cc"],"mustang-gt":["assets/models/vehicles/muscle-coupe.glb","#1f4fd8"],"defender-110":["assets/models/vehicles/range-rover.glb","#55595e"],"bmw-s1000rr":["assets/models/vehicles/sportbike.glb","#f2c200"],"kawasaki-zx10r":["assets/models/vehicles/sportbike.glb","#2fbf2f"],"yamaha-r1":["assets/models/vehicles/sportbike.glb","#d42a2a"]};
-  [...window.CARS, ...window.BIKES].forEach((v) => {
-    const m = models[v.id];
-    if (m) v.model3d = { file: m[0], paint: m[1] };
-  });
-  // These two have no 3D model that looks right, so they are not shown
-  window.BIKES = window.BIKES.filter((b) => models[b.id] || !b.cutout);
-  window.BIKES.forEach((b) => (b.photo = b.photo || b.cutout));
-  window.BIKES.push(...[
- {
-  "id": "ducati-panigale-v4",
-  "brand": "Ducati",
-  "name": "Panigale V4",
-  "year": "2025",
-  "type": "Superbike",
-  "photo": "assets/img/models/ducati-panigale-v4.webp",
-  "colors": [
-   "#5a0715",
-   "#f1c3cb"
-  ],
-  "blurb": "Lap-time electronics for people who are not MotoGP riders. Weight is without fuel.",
-  "specs": {
-   "engine": "1,103 cc V4",
-   "power": "216 PS",
-   "torque": "121 Nm",
-   "weight": "191 kg",
-   "top": "Not stated"
-  },
-  "credit": {
-   "title": "Ducati Panigale V4S 2025",
-   "creator": "AVMOTO",
-   "license": "by-sa",
-   "lv": "4.0",
-   "landing": "https://commons.wikimedia.org/wiki/File:Ducati_Panigale_V4S_2025.jpg"
-  },
-  "model3d": {
-   "file": "assets/models/vehicles/sportbike.glb",
-   "paint": "#c8102e"
-  }
- },
- {
-  "id": "suzuki-hayabusa",
-  "brand": "Suzuki",
-  "name": "Hayabusa",
-  "year": "2025",
-  "type": "Sport tourer",
-  "photo": "assets/img/models/suzuki-hayabusa.webp",
-  "colors": [
-   "#1a1c20",
-   "#cecfd1"
-  ],
-  "blurb": "The wind-tunnel legend, still limited to 299 km/h out of courtesy.",
-  "specs": {
-   "engine": "1,340 cc inline-4",
-   "power": "190 PS",
-   "torque": "142 Nm",
-   "weight": "264 kg",
-   "top": "299 km/h"
-  },
-  "credit": {
-   "title": "HAYABUSA 2021 limited (cropped)",
-   "creator": "AlbertoSossella",
-   "license": "by-sa",
-   "lv": "4.0",
-   "landing": "https://commons.wikimedia.org/wiki/File:HAYABUSA_2021_limited_(cropped).jpg"
-  },
-  "model3d": {
-   "file": "assets/models/vehicles/sportbike.glb",
-   "paint": "#3a3f48"
-  }
- },
- {
-  "id": "kawasaki-ninja-h2-sx",
-  "brand": "Kawasaki",
-  "name": "Ninja H2 SX",
-  "year": "2025",
-  "type": "Sport tourer",
-  "photo": "assets/img/models/kawasaki-ninja-h2-sx.webp",
-  "colors": [
-   "#0d3017",
-   "#c7dacc"
-  ],
-  "blurb": "A supercharged motorcycle with luggage. Nobody else makes one.",
-  "specs": {
-   "engine": "998 cc supercharged inline-4",
-   "power": "200 PS",
-   "torque": "137 Nm",
-   "weight": "266 kg",
-   "top": "Not stated"
-  },
-  "credit": {
-   "title": "Kawasaki H2 SX SE",
-   "creator": "INigel",
-   "license": "by-sa",
-   "lv": "4.0",
-   "landing": "https://commons.wikimedia.org/wiki/File:Kawasaki_H2_SX_SE.jpg"
-  },
-  "model3d": {
-   "file": "assets/models/vehicles/sportbike.glb",
-   "paint": "#1d6b33"
-  }
- },
- {
-  "id": "yamaha-r9",
-  "brand": "Yamaha",
-  "name": "YZF-R9",
-  "year": "2025",
-  "type": "Supersport",
-  "photo": "assets/img/models/yamaha-r9.webp",
-  "colors": [
-   "#0d1c4c",
-   "#c7cfe9"
-  ],
-  "blurb": "The R6's spiritual follow-up, with torque you can use on the road.",
-  "specs": {
-   "engine": "890 cc inline-3",
-   "power": "119 PS",
-   "torque": "93 Nm",
-   "weight": "195 kg",
-   "top": "Not stated"
-  },
-  "credit": {
-   "title": "Yamaha Proto BEV",
-   "creator": "TTTNIS",
-   "license": "cc0",
-   "lv": "",
-   "landing": "https://commons.wikimedia.org/wiki/File:Yamaha_Proto_BEV.jpg"
-  },
-  "model3d": {
-   "file": "assets/models/vehicles/sportbike.glb",
-   "paint": "#1d3fa8"
-  }
- },
- {
-  "id": "harley-fat-boy",
-  "brand": "Harley-Davidson",
-  "name": "Fat Boy",
-  "year": "2026",
-  "type": "Cruiser",
-  "photo": "assets/img/models/harley-fat-boy.webp",
-  "colors": [
-   "#131313",
-   "#cacaca"
-  ],
-  "blurb": "Solid wheels and a film career.",
-  "specs": {
-   "engine": "1,923 cc V-twin",
-   "power": "103 PS",
-   "torque": "168 Nm",
-   "weight": "315 kg",
-   "top": "Not stated"
-  },
-  "credit": {
-   "title": "Harley Davidson Fat Boy 2018 FLFBS",
-   "creator": "Nitot",
-   "license": "by-sa",
-   "lv": "4.0",
-   "landing": "https://commons.wikimedia.org/wiki/File:Harley_Davidson_Fat_Boy_2018_FLFBS.jpg"
-  },
-  "model3d": {
-   "file": "assets/models/vehicles/cruiser.glb",
-   "paint": "#2a2a2a"
-  }
- },
- {
-  "id": "re-classic-350",
-  "brand": "Royal Enfield",
-  "name": "Classic 350",
-  "year": "2025",
-  "type": "Classic",
-  "photo": "assets/img/models/re-classic-350.webp",
-  "colors": [
-   "#300e0e",
-   "#dac7c7"
-  ],
-  "blurb": "Thump, thump, thump. You know the one.",
-  "specs": {
-   "engine": "349 cc single",
-   "power": "20 PS",
-   "torque": "27 Nm",
-   "weight": "195 kg",
-   "top": "Not stated"
-  },
-  "credit": {
-   "title": "Royal Enfield méteor 350 \"Classic 350 Signals\"",
-   "creator": "Jean-Paul Corlin",
-   "license": "by-sa",
-   "lv": "4.0",
-   "landing": "https://commons.wikimedia.org/wiki/File:Royal_Enfield_m%C3%A9teor_350_%22Classic_350_Signals%22.jpg"
-  },
-  "model3d": {
-   "file": "assets/models/vehicles/cafe-racer.glb",
-   "paint": "#6b1f1f"
-  }
- }
-]);
-  window.CARS.push(...[
- {
-  "id": "lamborghini-temerario",
-  "brand": "Lamborghini",
-  "name": "Temerario",
-  "category": "supercar",
-  "categoryLabel": "Supercar",
-  "img": "assets/img/models/lamborghini-temerario.webp",
-  "blurb": "Replaces the Huracán and revs to 10,000 rpm.",
-  "specs": {
-   "engine": "4.0 L twin-turbo V8 plug-in hybrid",
-   "power": "920 PS",
-   "torque": "730 Nm",
-   "accel": "2.7 s",
-   "top": "343 km/h"
-  },
-  "credit": {
-   "title": "Lamborghini Temerario 2025 4",
-   "creator": "Calreyn88",
-   "license": "by-sa",
-   "lv": "4.0",
-   "landing": "https://commons.wikimedia.org/wiki/File:Lamborghini_Temerario_2025_4.jpg"
-  },
-  "model3d": {
-   "file": "assets/models/vehicles/supercar.glb",
-   "paint": "#6bbf2a"
-  }
- },
- {
-  "id": "ferrari-296-gtb",
-  "brand": "Ferrari",
-  "name": "296 GTB",
-  "category": "supercar",
-  "categoryLabel": "Supercar",
-  "img": "assets/img/models/ferrari-296-gtb.webp",
-  "blurb": "A 120-degree V6 that sounds like a small V12, with electric torque filling every gap.",
-  "specs": {
-   "engine": "3.0 L twin-turbo V6 plug-in hybrid",
-   "power": "830 PS",
-   "torque": "740 Nm",
-   "accel": "2.9 s",
-   "top": "330 km/h"
-  },
-  "credit": {
-   "title": "Ferrari 296 GTB DSC 6997",
-   "creator": "Alexander Migl",
-   "license": "by-sa",
-   "lv": "4.0",
-   "landing": "https://commons.wikimedia.org/wiki/File:Ferrari_296_GTB_DSC_6997.jpg"
-  },
-  "model3d": {
-   "file": "assets/models/vehicles/sports-car-b.glb",
-   "paint": "#ffc72c"
-  }
- },
- {
-  "id": "porsche-911-gt3",
-  "brand": "Porsche",
-  "name": "911 GT3",
-  "category": "sports",
-  "categoryLabel": "Sports car",
-  "img": "assets/img/models/porsche-911-gt3.webp",
-  "blurb": "Naturally aspirated, 9,000 rpm, and still offered with a manual.",
-  "specs": {
-   "engine": "4.0 L flat-6",
-   "power": "510 PS",
-   "torque": "450 Nm",
-   "accel": "3.4 s",
-   "top": "311 km/h"
-  },
-  "credit": {
-   "title": "Porsche 992 GT3 with touring package 1X7A6142",
-   "creator": "Alexander Migl",
-   "license": "by-sa",
-   "lv": "4.0",
-   "landing": "https://commons.wikimedia.org/wiki/File:Porsche_992_GT3_with_touring_package_1X7A6142.jpg"
-  },
-  "model3d": {
-   "file": "assets/models/vehicles/sports-car-a.glb",
-   "paint": "#f2f2f2"
-  }
- },
- {
-  "id": "ford-mustang-dark-horse",
-  "brand": "Ford",
-  "name": "Mustang Dark Horse",
-  "category": "muscle",
-  "categoryLabel": "Muscle",
-  "img": "assets/img/models/ford-mustang-dark-horse.webp",
-  "blurb": "US-spec figures. The track-day Mustang with its own crank and cooling.",
-  "specs": {
-   "engine": "5.0 L V8",
-   "power": "507 PS",
-   "torque": "567 Nm",
-   "accel": "Not stated",
-   "top": "Not stated"
-  },
-  "credit": {
-   "title": "2025 Ford Mustang Dark Horse 2",
-   "creator": "Calreyn88",
-   "license": "by-sa",
-   "lv": "4.0",
-   "landing": "https://commons.wikimedia.org/wiki/File:2025_Ford_Mustang_Dark_Horse_2.jpg"
-  },
-  "model3d": {
-   "file": "assets/models/vehicles/chevrolet-camaro.glb",
-   "paint": "#1b2a4a"
-  }
- },
- {
-  "id": "mercedes-g580",
-  "brand": "Mercedes-Benz",
-  "name": "G 580 EQ",
-  "category": "offroad",
-  "categoryLabel": "Off-road",
-  "img": "assets/img/models/mercedes-g580.webp",
-  "blurb": "The G-Class with a motor at each wheel. It can spin on the spot.",
-  "specs": {
-   "engine": "Four electric motors",
-   "power": "587 PS",
-   "torque": "1,164 Nm",
-   "accel": "4.7 s",
-   "top": "180 km/h"
-  },
-  "credit": {
-   "title": "Mercedes-Benz G 580 with EQ Technology DSC 0669",
-   "creator": "Alexander-93",
-   "license": "by-sa",
-   "lv": "4.0",
-   "landing": "https://commons.wikimedia.org/wiki/File:Mercedes-Benz_G_580_with_EQ_Technology_DSC_0669.jpg"
-  },
-  "model3d": {
-   "file": "assets/models/vehicles/suv.glb",
-   "paint": "#2a2d33"
-  }
- },
- {
-  "id": "toyota-land-cruiser-300",
-  "brand": "Toyota",
-  "name": "Land Cruiser 300",
-  "category": "offroad",
-  "categoryLabel": "Off-road",
-  "img": "assets/img/models/toyota-land-cruiser-300.webp",
-  "blurb": "The vehicle people choose when the nearest garage is two days away.",
-  "specs": {
-   "engine": "3.5 L twin-turbo V6",
-   "power": "415 PS",
-   "torque": "650 Nm",
-   "accel": "6.7 s",
-   "top": "210 km/h"
-  },
-  "credit": {
-   "title": "2021 Toyota Land Cruieser 300 ZX",
-   "creator": "TTTNIS",
-   "license": "cc0",
-   "lv": "",
-   "landing": "https://commons.wikimedia.org/wiki/File:2021_Toyota_Land_Cruieser_300_ZX.jpg"
-  },
-  "model3d": {
-   "file": "assets/models/vehicles/suv.glb",
-   "paint": "#d9d4c7"
-  }
- },
- {
-  "id": "mahindra-thar-roxx",
-  "brand": "Mahindra",
-  "name": "Thar Roxx",
-  "category": "offroad",
-  "categoryLabel": "Off-road",
-  "img": "assets/img/models/mahindra-thar-roxx.webp",
-  "blurb": "The Thar grew two more doors and a proper back seat.",
-  "specs": {
-   "engine": "2.0 L turbo petrol (automatic)",
-   "power": "177 PS",
-   "torque": "380 Nm",
-   "accel": "Not stated",
-   "top": "Not stated"
-  },
-  "credit": {
-   "title": "Mahindra Thar ROXX on rocks (cropped)",
-   "creator": "The Drivers Hub",
-   "license": "by",
-   "lv": "4.0",
-   "landing": "https://commons.wikimedia.org/wiki/File:Mahindra_Thar_ROXX_on_rocks_(cropped).jpg"
-  },
-  "model3d": {
-   "file": "assets/models/vehicles/jeep.glb",
-   "paint": "#c22a1f"
-  }
- },
- {
-  "id": "range-rover-sport-sv",
-  "brand": "Land Rover",
-  "name": "Range Rover Sport SV",
-  "category": "offroad",
-  "categoryLabel": "Off-road",
-  "img": "assets/img/models/range-rover-sport-sv.webp",
-  "blurb": "Hydraulic suspension keeps it level while the V8 does the opposite to you.",
-  "specs": {
-   "engine": "4.4 L twin-turbo V8 mild hybrid",
-   "power": "635 PS",
-   "torque": "750 Nm",
-   "accel": "3.8 s",
-   "top": "290 km/h"
-  },
-  "credit": {
-   "title": "Range Rover Sport SV Edition One L461 Carbon Bronze Matte (26)",
-   "creator": "Damian B Oh",
-   "license": "by",
-   "lv": "4.0",
-   "landing": "https://commons.wikimedia.org/wiki/File:Range_Rover_Sport_SV_Edition_One_L461_Carbon_Bronze_Matte_(26).jpg"
-  },
-  "model3d": {
-   "file": "assets/models/vehicles/range-rover.glb",
-   "paint": "#3a4b3a"
-  }
- }
-]);
-  window.SITE.extraCredits.push(...[
- {
-  "what": "3D model: CAR Model",
-  "title": "CAR Model",
-  "creator": "Ignition Labs",
-  "license": "by",
-  "lv": "3.0",
-  "landing": "https://poly.pizza/m/5zUWP5UsLg-",
-  "thumb": ""
- },
- {
-  "what": "3D model: Nissan GTR",
-  "title": "Nissan GTR",
-  "creator": "David Sirera",
-  "license": "by",
-  "lv": "3.0",
-  "landing": "https://poly.pizza/m/a_HKCtYAv2W",
-  "thumb": ""
- },
- {
-  "what": "3D model: Car",
-  "title": "Car",
-  "creator": "theking1322",
-  "license": "by",
-  "lv": "3.0",
-  "landing": "https://poly.pizza/m/t8njpnyrxg",
-  "thumb": ""
- },
- {
-  "what": "3D model: Range Rover",
-  "title": "Range Rover",
-  "creator": "IvOfficial",
-  "license": "by",
-  "lv": "3.0",
-  "landing": "https://poly.pizza/m/8zk4o6nALW",
-  "thumb": ""
- },
- {
-  "what": "3D model: Motorcycle",
-  "title": "Motorcycle",
-  "creator": "Poly by Google",
-  "license": "by",
-  "lv": "3.0",
-  "landing": "https://poly.pizza/m/dse64pqMKAR",
-  "thumb": ""
- },
- {
-  "what": "3D model: Motorcycle",
-  "title": "Motorcycle",
-  "creator": "Poly by Google",
-  "license": "by",
-  "lv": "3.0",
-  "landing": "https://poly.pizza/m/5_MTCnqfUTr",
-  "thumb": ""
- },
- {
-  "what": "3D model: Motorcycle",
-  "title": "Motorcycle",
-  "creator": "Poly by Google",
-  "license": "by",
-  "lv": "3.0",
-  "landing": "https://poly.pizza/m/cFvmALDjMKw",
-  "thumb": ""
- },
- {
-  "what": "3D model: Sports Car",
-  "title": "Sports Car",
-  "creator": "Quaternius",
-  "license": "cc0",
-  "lv": "1.0",
-  "landing": "https://poly.pizza/m/Gzj704DXdr",
-  "thumb": ""
- },
- {
-  "what": "3D model: Sports Car",
-  "title": "Sports Car",
-  "creator": "Quaternius",
-  "license": "cc0",
-  "lv": "1.0",
-  "landing": "https://poly.pizza/m/1mkmFkAz5v",
-  "thumb": ""
- },
- {
-  "what": "3D model: Chevrolet Camaro",
-  "title": "Chevrolet Camaro",
-  "creator": "PuKkBuMXDD",
-  "license": "by",
-  "lv": "3.0",
-  "landing": "https://poly.pizza/m/kVcKsd2dEk",
-  "thumb": ""
- },
- {
-  "what": "3D model: SUV",
-  "title": "SUV",
-  "creator": "Quaternius",
-  "license": "cc0",
-  "lv": "1.0",
-  "landing": "https://poly.pizza/m/xsMtZhBkxL",
-  "thumb": ""
- },
- {
-  "what": "3D model: Jeep",
-  "title": "Jeep",
-  "creator": "Zsky",
-  "license": "by",
-  "lv": "3.0",
-  "landing": "https://poly.pizza/m/AcSdGGrgYP",
-  "thumb": ""
- }
-]);
-})();
+/* ---------- 3D model credits (shown on credits.html) ---------- */
+[...window.CARS, ...window.BIKES].forEach((v) => {
+  if (v.modelCredit) window.SITE.extraCredits.push({ ...v.modelCredit, what: `3D model: ${v.brand} ${v.name}`, thumb: "" });
+});

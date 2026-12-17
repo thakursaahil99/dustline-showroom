@@ -19,8 +19,7 @@
     .map(
       (c) => `<button class="lu-car" data-cursor="View" aria-label="View ${c.brand} ${c.name}">
         <span class="lu-car__body">
-          <img src="${c.cutout}" alt="" draggable="false" />
-          <img class="lu-car__reflect" src="${c.cutout}" alt="" aria-hidden="true" draggable="false" />
+          <i class="lu-car__box"></i>
         </span>
         <span class="lu-car__name"><b>${c.name}</b><small>${c.brand}</small></span>
       </button>`
@@ -33,7 +32,7 @@
   // Where the chosen car stops, measured from its own spot in the row
   function frontSpot(el) {
     const W = lineup.clientWidth, H = lineup.clientHeight, small = W <= 860;
-    const img = el.querySelector("img");
+    const img = el.querySelector(".lu-car__box");
     const scale = Math.min((W * (small ? 0.86 : 0.5)) / img.offsetWidth, (H * (small ? 0.34 : 0.52)) / img.offsetHeight);
     return {
       x: W * (small ? 0.5 : 0.33) - (el.offsetLeft + el.offsetWidth / 2),
