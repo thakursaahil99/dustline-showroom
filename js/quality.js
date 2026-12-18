@@ -12,8 +12,8 @@ const tier = mem <= 2 || cores <= 2 ? "low" : touch || mem <= 4 || cores <= 4 ? 
 export const Q = {
   tier, touch,
   ...{
-    low:  { dpr: 0.9, mirror: 256, vehicles: 9, detail: false, loads: 1, antialias: false },
-    mid:  { dpr: 1.25, mirror: 512, vehicles: 16, detail: !touch || mem >= 4, loads: 2, antialias: true },
+    low:  { dpr: 0.9, mirror: 256, vehicles: 12, detail: false, loads: 1, antialias: false },
+    mid:  { dpr: 1.25, mirror: 512, vehicles: 22, detail: !touch || mem >= 4, loads: 2, antialias: true },
     high: { dpr: 1.6, mirror: 1024, vehicles: 99, detail: true, loads: 3, antialias: true },
   }[tier],
 };

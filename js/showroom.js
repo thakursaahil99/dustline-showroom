@@ -267,10 +267,16 @@ function start() {
     renderer.setRenderTarget(null);
     await done.catch(() => {});
   };
-  let loadedCount = 0;
+  // Lobby first, then bikes and cars by turns, nearest first. Devices with less memory get
+  // fewer vehicles; the stands left over are hidden
+  const lobby = queue.splice(0, 3), end = queue.splice(0, 1);
+  const twoWheels = queue.filter((j) => window.BIKES.includes(j.v)), fourWheels = queue.filter((j) => !window.BIKES.includes(j.v));
+  queue.length = 0;
+  queue.push(...lobby);
+  while (twoWheels.length || fourWheels.length) { if (fourWheels.length) queue.push(fourWheels.shift()); if (twoWheels.length) queue.push(twoWheels.shift()); if (queue.length === 9) queue.push(...end); }
+  queue.splice(Q.vehicles).forEach((j) => (j.top.parent.visible = false));
   async function fill() {
-    for (let job; loadedCount < Q.vehicles && (job = queue.shift()); ) {
-      loadedCount++;
+    for (let job; (job = queue.shift()); ) {
       const { v, top, paint } = job;
       try {
         const m = await loadVehicle(v, { lite: true, paint });
